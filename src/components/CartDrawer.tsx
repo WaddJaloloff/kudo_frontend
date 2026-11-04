@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { ShoppingCart, Plus, Minus, Trash2, ArrowRight, X } from "lucide-react";
 import {
   Sheet,
@@ -12,6 +12,12 @@ import { useCart } from "@/context/CartContext";
 import { useLang } from "@/context/LangContext";
 import { useNavigate } from "react-router-dom";
 
+declare global {
+  interface Window {
+    ym?: (id: number, action: string, url: string) => void;
+  }
+}
+
 interface CartDrawerProps {
   /** "catalog" — red icon on solid white bg (for red header in Products page)
    *  default  — white icon on white/15 translucent bg (for hero / dark backgrounds) */
@@ -23,7 +29,12 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
   const { t } = useLang();
   const navigate = useNavigate();
   const [bounce, setBounce] = useState(false);
+  const [open, setOpen] = useState(false);
   const prevCount = useRef(totalCount);
+  // Did we push /cart to history?
+  const pushedCart = useRef(false);
+  // Skip history.back() when explicitly navigating away (e.g. "Place order")
+  const skipBack = useRef(false);
 
   useEffect(() => {
     if (totalCount > prevCount.current) {
@@ -36,6 +47,48 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
     }
     prevCount.current = totalCount;
   }, [totalCount]);
+
+  // Browser "Back" button closes the drawer
+  const handlePopState = useCallback(() => {
+    if (pushedCart.current) {
+      pushedCart.current = false;
+      setOpen(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [handlePopState]);
+
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+
+    if (isOpen) {
+      // Savat ochilganda URL ni /cart ga o'zgartirish
+      window.history.pushState({ cart: true }, "", "/cart");
+      pushedCart.current = true;
+
+      // Yandex Metrica savat ko'rinishini qayd etish
+      if (typeof window.ym === "function") {
+        window.ym(113708440, "hit", window.location.href);
+      }
+    } else {
+      // Savat yopilganda URL ni qaytarish
+      if (pushedCart.current && !skipBack.current && window.location.pathname === "/cart") {
+        window.history.back();
+      }
+      pushedCart.current = false;
+      skipBack.current = false;
+    }
+  };
+
+  const goToOrder = () => {
+    // Buyurtma sahifasiga o'tganda history.back() chaqirmaslik
+    skipBack.current = true;
+    setOpen(false);
+    navigate("/order");
+  };
 
   const isCatalog = variant === "catalog";
 
@@ -57,7 +110,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
           display: none !important;
         }
       `}</style>
-      <Sheet>
+      <Sheet open={open} onOpenChange={handleOpenChange}>
         <SheetTrigger asChild>
           <button
             className={`relative rounded-full transition-colors ${
@@ -198,7 +251,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
               <div className="border-t border-border px-4 py-4 shrink-0">
                 <button
                   className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold py-3.5 rounded-xl text-base hover:bg-primary/90 active:scale-[0.98] transition-all shadow-lg shadow-primary/25"
-                  onClick={() => navigate("/order")}
+                  onClick={goToOrder}
                 >
                   {t.placeOrder}
                   <ArrowRight className="w-4 h-4" />

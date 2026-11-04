@@ -7,6 +7,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { useCart } from "@/context/CartContext";
 import { useLang, LangSwitcher } from "@/context/LangContext";
 import Footer from "@/components/Footer";
+import { useSEO } from "@/hooks/useSEO";
 
 interface ApiProduct {
   id: number;
@@ -22,6 +23,11 @@ interface ApiProduct {
 
 const Products = () => {
   const { t } = useLang();
+  useSEO({
+    title: "KUDO Katalog — Avtomobil zapchastlari | Автозапчасти онлайн каталог",
+    description: "KUDO katalogi: Hyundai, Kia, Toyota, Chevrolet, Nexia va boshqa avtomobillar uchun original ehtiyot qismlari. Toshkent, O'zbekiston. ☎ +998 99 736-44-44",
+    canonical: "https://kudo.uz/products",
+  });
   const { items, addToCart, updateQty } = useCart();
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ApiProduct | null>(null);

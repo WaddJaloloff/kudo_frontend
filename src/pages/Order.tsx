@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { useSEO } from "@/hooks/useSEO";
 
 interface OrderForm {
   ism: string;
@@ -18,6 +19,11 @@ interface OrderForm {
 
 const Order: React.FC = () => {
   const navigate = useNavigate();
+  useSEO({
+    title: "Buyurtma berish — KUDO Original Parts | Оформить заказ",
+    description: "KUDO orqali avtomobil ehtiyot qismlari buyurtma bering. Tez yetkazib berish Toshkent bo'ylab. ☎ +998 99 736-44-44",
+    canonical: "https://kudo.uz/order",
+  });
   const { items, totalCount, clearCart } = useCart();
   const { t } = useLang();
   const [location, setLocation] = useState<{ lat: number; lng: number; address: string } | null>(null);
