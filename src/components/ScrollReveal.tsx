@@ -14,11 +14,13 @@ const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => setIsVisible(true), delay);
+          if (delay > 0) setTimeout(() => setIsVisible(true), delay);
+          else setIsVisible(true);
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.15 }
+      // Element ekranga kirmasdan 200px oldin ko'rina boshlaydi — tez scrollda bo'sh joy qolmaydi
+      { threshold: 0, rootMargin: "0px 0px 200px 0px" }
     );
 
     if (ref.current) observer.observe(ref.current);
@@ -28,8 +30,8 @@ const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+      className={`transition-all duration-300 ease-out motion-reduce:transition-none ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
       } ${className}`}
     >
       {children}

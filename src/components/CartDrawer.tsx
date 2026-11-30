@@ -25,7 +25,7 @@ interface CartDrawerProps {
 }
 
 export const CartDrawer = ({ variant }: CartDrawerProps) => {
-  const { items, totalCount, totalSum, allPriced, updateQty, removeFromCart, clearCart, setCarForItem } = useCart();
+  const { items, totalCount, totalSum, allPriced, updateQty, removeFromCart, clearCart, startCheckout } = useCart();
   const { t } = useLang();
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -110,6 +110,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
       if (typeof window.ym === "function") {
         window.ym(113708440, "reachGoal", "telegram_checkout");
       }
+      startCheckout(data.token);
       window.location.href = data.bot_url;
     } catch {
       setCheckoutError(t.checkoutError);
@@ -211,7 +212,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
                 {items.map((item) => (
                   <div
-                    key={item.id}
+                    key={item.key}
                     className="flex gap-3 p-3 rounded-xl border border-border bg-card"
                   >
                     {item.asosiy_rasm && (
@@ -232,29 +233,17 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                           {formatSom(item.narx * item.soni)}
                         </p>
                       )}
-                      {item.avtomobillar && item.avtomobillar.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-1.5">
-                          {item.avtomobillar.map((avto, i) => {
-                            const isSelected = item.mashina_turi === avto;
-                            return (
-                              <button
-                                key={i}
-                                onClick={() => setCarForItem(item.id, avto)}
-                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-all border ${
-                                  isSelected
-                                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                                    : "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
-                                }`}
-                              >
-                                {isSelected && "✓ "}{avto}
-                              </button>
-                            );
-                          })}
-                        </div>
+                      {item.mashina_turi && (
+                        <span className="inline-block mt-1.5 rounded-full bg-primary text-primary-foreground px-2 py-0.5 text-[10px] font-semibold">
+                          🚗 {item.mashina_turi}
+                        </span>
+                      )}
+                      {item.avtomobillar.length > 0 && !item.mashina_turi && (
+                        <p className="mt-1.5 text-[11px] font-semibold text-red-600">{t.carTypeRequired}</p>
                       )}
                       <div className="flex items-center gap-2 mt-2.5">
                         <button
-                          onClick={() => updateQty(item.id, -1)}
+                          onClick={() => updateQty(item.key, -1)}
                           className="h-7 w-7 rounded-lg border border-border flex items-center justify-center hover:bg-red-50 hover:border-red-300 transition-colors"
                         >
                           <Minus className="h-3 w-3" />
@@ -263,7 +252,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                           {item.soni}
                         </span>
                         <button
-                          onClick={() => updateQty(item.id, 1)}
+                          onClick={() => updateQty(item.key, 1)}
                           className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center hover:bg-primary/90 transition-colors"
                         >
                           <Plus className="h-3 w-3 text-white" />
@@ -272,7 +261,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                     </div>
                     {/* Delete button — bigger and vertically centered */}
                     <button
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(item.key)}
                       className="text-muted-foreground hover:text-destructive transition-colors p-1.5 self-center flex-shrink-0 h-8 w-8 rounded-lg hover:bg-destructive/10 flex items-center justify-center"
                     >
                       <Trash2 className="h-4.5 w-4.5" />

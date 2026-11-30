@@ -6,6 +6,7 @@ export interface ApiVariant {
   tavsifi: string;
   narx: number | null;
   rasm: string | null;
+  rasmlar?: { id: number; rasm: string }[];
 }
 
 export interface ApiProduct {

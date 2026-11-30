@@ -1,10 +1,10 @@
 import { useMemo, useState, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Minus, ShoppingCart, Search } from "lucide-react";
+import { ArrowLeft, Plus, Minus, ShoppingCart, Search, Phone } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 import ProductModal from "@/components/ProductModal";
 import type { ApiProduct } from "@/types";
-import { toCartItem } from "@/lib/product";
+import { displayFor, formatSom, lineKey, toCartItem } from "@/lib/product";
 import { CartDrawer } from "@/components/CartDrawer";
 import { useCart } from "@/context/CartContext";
 import { useLang, LangSwitcher } from "@/context/LangContext";
@@ -18,7 +18,7 @@ const Products = () => {
     description: "KUDO katalogi: Hyundai, Kia, Toyota, Chevrolet, Nexia va boshqa avtomobillar uchun original ehtiyot qismlari. Toshkent, O'zbekiston. ☎ +998 99 736-44-44",
     canonical: "https://kudo.uz/products",
   });
-  const { items, addToCart, updateQty } = useCart();
+  const { items, addToCart, updateQty, qtyForProduct } = useCart();
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ApiProduct | null>(null);
   const [loading, setLoading] = useState(true);
@@ -80,7 +80,8 @@ const Products = () => {
     }
   };
 
-  const getCartItem = (id: number) => items.find((i) => i.id === id);
+  // Mashina turisiz mahsulotning savat qatori
+  const getPlainLine = (id: number) => items.find((i) => i.key === lineKey(id, null));
 
   const handleAddToCart = (e: React.MouseEvent, product: ApiProduct) => {
     e.stopPropagation();
@@ -91,9 +92,9 @@ const Products = () => {
     addToCart(toCartItem(product));
   };
 
-  const handleUpdateQty = (e: React.MouseEvent, id: number, delta: number) => {
+  const handleUpdateQty = (e: React.MouseEvent, key: string, delta: number) => {
     e.stopPropagation();
-    updateQty(id, delta);
+    updateQty(key, delta);
   };
 
   if (loading) {
@@ -119,6 +120,13 @@ const Products = () => {
             KUDO <span className="text-primary-foreground/80">{t.catalog}</span>
           </h1>
           <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="tel:+998997364444"
+              aria-label={t.call}
+              className="p-2.5 rounded-full bg-white/15 hover:bg-white/30 transition-colors"
+            >
+              <Phone className="h-5 w-5 text-white" />
+            </a>
             <LangSwitcher />
             <CartDrawer variant="catalog" />
           </div>
@@ -230,11 +238,15 @@ const Products = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto">
           {filtered.map((p, i) => {
-            const mainImage = p.rasmlar.find((img) => img.asosiy)?.rasm || p.rasmlar[0]?.rasm;
-            const cartItem = getCartItem(p.id);
+            const mainImage = p.asosiy_rasm || p.rasmlar.find((img) => img.asosiy)?.rasm || p.rasmlar[0]?.rasm;
+            const hasCars = p.avtomobillar.length > 0;
+            const plainLine = hasCars ? undefined : getPlainLine(p.id);
+            const totalQty = hasCars ? qtyForProduct(p.id) : 0;
+            const narx = displayFor(p, null).narx;
 
             return (
-              <ScrollReveal key={p.id} delay={i * 60}>
+              // Kechikish faqat qator ichida (ustunlar soni bo'yicha) — tez scrollda ham darhol ko'rinadi
+              <ScrollReveal key={p.id} delay={(i % 3) * 50}>
                 <div
                   onClick={() => handleOpenProduct(p)}
                   className="group relative rounded-2xl border border-border bg-card overflow-hidden transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40 hover:-translate-y-1 cursor-pointer flex flex-col"
@@ -275,25 +287,49 @@ const Products = () => {
                     <div className="mt-1 text-[10px] font-semibold text-muted-foreground">
                       {p.mahsulot_kategoriyasi}
                     </div>
+                    {narx != null && (
+                      <div className="mt-1 text-sm font-extrabold text-foreground">{formatSom(narx)}</div>
+                    )}
                   </div>
 
                   <div
                     className="px-3 pb-3 pt-0"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {cartItem ? (
+                    {hasCars ? (
+                      <button
+                        onClick={(e) => handleAddToCart(e, p)}
+                        className={`w-full flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold active:scale-95 transition-all ${
+                          totalQty > 0
+                            ? "bg-green-50 text-green-700 border border-green-500 hover:bg-green-100"
+                            : "bg-primary text-primary-foreground hover:bg-primary/90"
+                        }`}
+                      >
+                        {totalQty > 0 ? (
+                          <>
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            {t.inCart}: {totalQty} {t.pcs}
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3.5 h-3.5" />
+                            {t.chooseType}
+                          </>
+                        )}
+                      </button>
+                    ) : plainLine ? (
                       <div className="flex items-center justify-between bg-primary/10 rounded-xl px-2 py-1.5 border border-primary/20">
                         <button
-                          onClick={(e) => handleUpdateQty(e, p.id, -1)}
+                          onClick={(e) => handleUpdateQty(e, plainLine.key, -1)}
                           className="w-7 h-7 rounded-lg bg-white border border-border flex items-center justify-center hover:bg-red-50 hover:border-red-300 transition-colors shadow-sm"
                         >
                           <Minus className="w-3.5 h-3.5 text-gray-600" />
                         </button>
                         <span className="text-sm font-bold text-primary min-w-[20px] text-center">
-                          {cartItem.soni}
+                          {plainLine.soni}
                         </span>
                         <button
-                          onClick={(e) => handleUpdateQty(e, p.id, 1)}
+                          onClick={(e) => handleUpdateQty(e, plainLine.key, 1)}
                           className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center hover:bg-primary/90 transition-colors shadow-sm"
                         >
                           <Plus className="w-3.5 h-3.5 text-white" />

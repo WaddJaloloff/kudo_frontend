@@ -88,6 +88,10 @@ const T = {
     checkoutHint: "Raqam va manzilni botda bir tugma bilan yuborasiz",
     checkoutError: "Xatolik yuz berdi. Qaytadan urinib ko'ring.",
     recommendedFor: (car: string) => `${car} uchun tavsiyalar`,
+    chooseType: "Turini tanlash",
+    qtyForCar: (car: string) => `${car} uchun miqdor`,
+    otherTypesHint: "Boshqa turni tanlab, uni ham alohida qo'shishingiz mumkin",
+    pcs: "ta",
   },
   ru: {
     home: "Главная",
@@ -174,6 +178,10 @@ const T = {
     checkoutHint: "Номер и адрес отправите в боте одной кнопкой",
     checkoutError: "Произошла ошибка. Попробуйте ещё раз.",
     recommendedFor: (car: string) => `Рекомендуем для ${car}`,
+    chooseType: "Выбрать марку",
+    qtyForCar: (car: string) => `Количество для ${car}`,
+    otherTypesHint: "Можно выбрать другую марку и добавить её отдельно",
+    pcs: "шт",
   },
   en: {
     home: "Home",
@@ -260,6 +268,10 @@ const T = {
     checkoutHint: "Send your phone and address in the bot with one tap",
     checkoutError: "Something went wrong. Please try again.",
     recommendedFor: (car: string) => `Recommended for ${car}`,
+    chooseType: "Choose type",
+    qtyForCar: (car: string) => `Quantity for ${car}`,
+    otherTypesHint: "You can pick another car type and add it separately",
+    pcs: "pcs",
   },
 } as const;
 

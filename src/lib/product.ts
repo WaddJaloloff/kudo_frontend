@@ -1,47 +1,47 @@
 import type { ApiProduct, ApiVariant } from "@/types";
-import type { CartItem, CartVariant } from "@/context/CartContext";
+import type { CartItem } from "@/context/CartContext";
 
 export const baseImage = (p: ApiProduct): string | null =>
   p.asosiy_rasm ?? p.rasmlar.find((r) => r.asosiy)?.rasm ?? p.rasmlar[0]?.rasm ?? null;
 
+/** Asosiy rasm birinchi turadigan rasmlar ro'yxati */
+const baseImages = (p: ApiProduct): string[] => {
+  const sorted = [...p.rasmlar].sort((a, b) => Number(b.asosiy) - Number(a.asosiy));
+  return sorted.map((r) => r.rasm);
+};
+
 export const findVariant = (p: ApiProduct, car: string | null | undefined): ApiVariant | undefined =>
   car ? p.variantlar?.find((v) => v.avtomobil === car) : undefined;
 
-/** Tanlangan mashina turiga ko'ra ko'rinadigan nom, tavsif, narx va rasm. */
+/** Savat qatori kaliti: bitta mahsulotning har bir mashina turi alohida qator */
+export const lineKey = (id: number, car?: string | null) => `${id}:${car ?? ""}`;
+
+/** Tanlangan mashina turiga ko'ra ko'rinadigan nom, tavsif, narx va rasmlar. */
 export const displayFor = (p: ApiProduct, car: string | null | undefined) => {
   const v = findVariant(p, car);
+  const variantImages = (v?.rasmlar ?? []).map((r) => r.rasm);
+  const rasmlar = variantImages.length > 0 ? variantImages : baseImages(p);
   return {
     nomi: v?.nomi || p.nomi,
     tavsifi: v?.tavsifi || p.tavsifi,
     narx: v?.narx ?? p.narx ?? null,
-    rasm: v?.rasm ?? null,
+    rasmlar,
+    rasm: rasmlar[0] ?? null,
   };
 };
 
 export const toCartItem = (p: ApiProduct, car?: string | null): Omit<CartItem, "soni"> => {
-  const variants: CartVariant[] = (p.variantlar ?? []).map((v) => ({
-    avtomobil: v.avtomobil,
-    nomi: v.nomi,
-    narx: v.narx,
-    rasm: v.rasm,
-  }));
-  const base = { nomi: p.nomi, narx: p.narx ?? null, asosiy_rasm: baseImage(p) };
-  return applyCar({ id: p.id, ...base, base, variantlar: variants, avtomobillar: p.avtomobillar }, car);
+  const d = displayFor(p, car);
+  return {
+    key: lineKey(p.id, car),
+    id: p.id,
+    nomi: d.nomi,
+    narx: d.narx,
+    asosiy_rasm: d.rasm,
+    mashina_turi: car ?? undefined,
+    avtomobillar: p.avtomobillar,
+  };
 };
 
-/** Savat qatoriga mashina turini qo'llash: nom, narx va rasm variantdan olinadi. */
-export function applyCar<T extends Omit<CartItem, "soni">>(item: T, car?: string | null): T {
-  const base = item.base ?? { nomi: item.nomi, narx: item.narx ?? null, asosiy_rasm: item.asosiy_rasm };
-  const v = car ? item.variantlar?.find((x) => x.avtomobil === car) : undefined;
-  return {
-    ...item,
-    base,
-    mashina_turi: car ?? undefined,
-    nomi: v?.nomi || base.nomi,
-    narx: v?.narx ?? base.narx,
-    asosiy_rasm: v?.rasm ?? base.asosiy_rasm,
-  };
-}
-
 export const formatSom = (n: number | null | undefined) =>
-  n == null ? "" : `${Math.round(n).toLocaleString("ru-RU").replace(/,/g, " ")} so'm`;
+  n == null ? "" : `${Math.round(n).toLocaleString("ru-RU").replace(/[\s,]/g, " ")} so'm`;
