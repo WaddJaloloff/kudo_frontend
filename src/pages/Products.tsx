@@ -299,22 +299,14 @@ const Products = () => {
                     {hasCars ? (
                       <button
                         onClick={(e) => handleAddToCart(e, p)}
-                        className={`w-full flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold active:scale-95 transition-all ${
-                          totalQty > 0
-                            ? "bg-green-50 text-green-700 border border-green-500 hover:bg-green-100"
-                            : "bg-primary text-primary-foreground hover:bg-primary/90"
-                        }`}
+                        className="w-full flex items-center justify-center gap-1.5 bg-primary text-primary-foreground rounded-xl py-2 text-xs font-bold hover:bg-primary/90 active:scale-95 transition-all"
                       >
-                        {totalQty > 0 ? (
-                          <>
-                            <ShoppingCart className="w-3.5 h-3.5" />
-                            {t.inCart}: {totalQty} {t.pcs}
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="w-3.5 h-3.5" />
-                            {t.chooseType}
-                          </>
+                        <Plus className="w-3.5 h-3.5" />
+                        {t.addToCart}
+                        {totalQty > 0 && (
+                          <span className="ml-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-white text-primary text-[10px] font-extrabold">
+                            {totalQty}
+                          </span>
                         )}
                       </button>
                     ) : plainLine ? (

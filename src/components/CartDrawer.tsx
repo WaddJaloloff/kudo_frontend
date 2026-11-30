@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ShoppingCart, Plus, Minus, Trash2, Send, X, Loader2 } from "lucide-react";
+import { ShoppingCart, Plus, Minus, Trash2, X, Loader2 } from "lucide-react";
+import telegramLogo from "@/assets/telegram-logo.png";
 import {
   Sheet,
   SheetClose,
@@ -185,8 +186,9 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                 {items.length > 0 && (
                   <button
                     onClick={clearCart}
-                    className="text-xs text-muted-foreground hover:text-destructive transition-colors px-2.5 py-1.5 rounded-md hover:bg-destructive/10 font-medium"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 border border-red-200 bg-red-50 hover:bg-red-100 hover:border-red-300 transition-colors px-2.5 py-1.5 rounded-lg"
                   >
+                    <Trash2 className="h-3.5 w-3.5" />
                     {t.clearCart}
                   </button>
                 )}
@@ -210,64 +212,69 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
           ) : (
             <>
               <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
-                {items.map((item) => (
-                  <div
-                    key={item.key}
-                    className="flex gap-3 p-3 rounded-xl border border-border bg-card"
-                  >
-                    {item.asosiy_rasm && (
-                      <div className="w-16 h-16 rounded-lg bg-secondary flex-shrink-0 overflow-hidden">
-                        <img
-                          src={item.asosiy_rasm}
-                          alt={item.nomi}
-                          className="w-full h-full object-contain"
-                        />
+                {items.map((item) => {
+                  const priced = item.narx != null && item.narx > 0;
+                  return (
+                    <div key={item.key} className="flex gap-3 p-3 rounded-xl border border-border bg-card">
+                      <div className="w-16 h-16 rounded-lg bg-secondary flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        {item.asosiy_rasm ? (
+                          <img src={item.asosiy_rasm} alt={item.nomi} loading="lazy" className="w-full h-full object-contain" />
+                        ) : (
+                          <ShoppingCart className="h-6 w-6 text-muted-foreground/40" />
+                        )}
                       </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground line-clamp-2 leading-tight">
-                        {item.nomi}
-                      </p>
-                      {item.narx != null && item.narx > 0 && (
-                        <p className="text-xs font-bold text-primary mt-0.5">
-                          {formatSom(item.narx * item.soni)}
-                        </p>
-                      )}
-                      {item.mashina_turi && (
-                        <span className="inline-block mt-1.5 rounded-full bg-primary text-primary-foreground px-2 py-0.5 text-[10px] font-semibold">
-                          🚗 {item.mashina_turi}
-                        </span>
-                      )}
-                      {item.avtomobillar.length > 0 && !item.mashina_turi && (
-                        <p className="mt-1.5 text-[11px] font-semibold text-red-600">{t.carTypeRequired}</p>
-                      )}
-                      <div className="flex items-center gap-2 mt-2.5">
-                        <button
-                          onClick={() => updateQty(item.key, -1)}
-                          className="h-7 w-7 rounded-lg border border-border flex items-center justify-center hover:bg-red-50 hover:border-red-300 transition-colors"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="text-sm font-bold text-foreground w-6 text-center tabular-nums">
-                          {item.soni}
-                        </span>
-                        <button
-                          onClick={() => updateQty(item.key, 1)}
-                          className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center hover:bg-primary/90 transition-colors"
-                        >
-                          <Plus className="h-3 w-3 text-white" />
-                        </button>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start gap-2">
+                          <p className="flex-1 text-sm font-semibold text-foreground line-clamp-2 leading-tight">{item.nomi}</p>
+                          <button
+                            onClick={() => removeFromCart(item.key)}
+                            aria-label={t.clearCart}
+                            className="text-muted-foreground hover:text-destructive transition-colors h-7 w-7 -mt-1 -mr-1 rounded-lg hover:bg-destructive/10 flex items-center justify-center flex-shrink-0"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                        {item.mashina_turi && (
+                          <span className="inline-block mt-1 rounded-full bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[10px] font-semibold">
+                            {item.mashina_turi}
+                          </span>
+                        )}
+                        {item.avtomobillar.length > 0 && !item.mashina_turi && (
+                          <p className="mt-1 text-[11px] font-semibold text-red-600">{t.carTypeRequired}</p>
+                        )}
+                        <div className="flex items-end justify-between gap-2 mt-2">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => updateQty(item.key, -1)}
+                              className="h-7 w-7 rounded-lg border border-border flex items-center justify-center hover:bg-red-50 hover:border-red-300 transition-colors"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="text-sm font-bold text-foreground w-6 text-center tabular-nums">{item.soni}</span>
+                            <button
+                              onClick={() => updateQty(item.key, 1)}
+                              className="h-7 w-7 rounded-lg bg-primary flex items-center justify-center hover:bg-primary/90 transition-colors"
+                            >
+                              <Plus className="h-3 w-3 text-white" />
+                            </button>
+                          </div>
+                          {priced && (
+                            <div className="text-right leading-tight">
+                              {item.soni > 1 && (
+                                <p className="text-[11px] text-muted-foreground tabular-nums">
+                                  {formatSom(item.narx)} × {item.soni}
+                                </p>
+                              )}
+                              <p className="text-sm font-extrabold text-foreground tabular-nums">
+                                {formatSom((item.narx ?? 0) * item.soni)}
+                              </p>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                    {/* Delete button — bigger and vertically centered */}
-                    <button
-                      onClick={() => removeFromCart(item.key)}
-                      className="text-muted-foreground hover:text-destructive transition-colors p-1.5 self-center flex-shrink-0 h-8 w-8 rounded-lg hover:bg-destructive/10 flex items-center justify-center"
-                    >
-                      <Trash2 className="h-4.5 w-4.5" />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="border-t border-border px-4 py-4 shrink-0 space-y-3">
@@ -290,7 +297,11 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                   onClick={checkoutInTelegram}
                   disabled={checkingOut}
                 >
-                  {checkingOut ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                  {checkingOut ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <img src={telegramLogo} alt="" aria-hidden="true" className="w-6 h-6" />
+                  )}
                   {t.checkoutTelegram}
                 </button>
                 <p className="text-xs text-center text-muted-foreground">{t.checkoutHint}</p>

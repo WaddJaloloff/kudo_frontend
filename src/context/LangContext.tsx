@@ -90,7 +90,6 @@ const T = {
     recommendedFor: (car: string) => `${car} uchun tavsiyalar`,
     chooseType: "Turini tanlash",
     qtyForCar: (car: string) => `${car} uchun miqdor`,
-    otherTypesHint: "Boshqa turni tanlab, uni ham alohida qo'shishingiz mumkin",
     pcs: "ta",
   },
   ru: {
@@ -180,7 +179,6 @@ const T = {
     recommendedFor: (car: string) => `Рекомендуем для ${car}`,
     chooseType: "Выбрать марку",
     qtyForCar: (car: string) => `Количество для ${car}`,
-    otherTypesHint: "Можно выбрать другую марку и добавить её отдельно",
     pcs: "шт",
   },
   en: {
@@ -270,7 +268,6 @@ const T = {
     recommendedFor: (car: string) => `Recommended for ${car}`,
     chooseType: "Choose type",
     qtyForCar: (car: string) => `Quantity for ${car}`,
-    otherTypesHint: "You can pick another car type and add it separately",
     pcs: "pcs",
   },
 } as const;

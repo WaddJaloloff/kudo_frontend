@@ -151,7 +151,7 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
         </div>
       )}
 
-      {/* Mashina turlari: tanlangani to'q rangda, savatdagilari yashil belgi va soni bilan */}
+      {/* Mashina turlari: tanlangani to'q rangda, savatdagilari soni bilan */}
       {hasCars && (
         <div ref={carSectionRef} className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.selectCarType}</p>
@@ -170,8 +170,6 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
                   className={`relative rounded-full px-3 py-1.5 text-xs font-semibold transition-all border ${
                     isSelected
                       ? "bg-primary text-primary-foreground border-primary shadow-md scale-105"
-                      : inCart
-                      ? "bg-green-50 text-green-700 border-green-500 hover:bg-green-100"
                       : carError
                       ? "bg-red-50 text-red-700 border-red-300 hover:bg-red-100 hover:scale-105"
                       : "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:scale-105"
@@ -182,7 +180,7 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
                   {inCart && (
                     <span
                       className={`ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ${
-                        isSelected ? "bg-white text-primary" : "bg-green-600 text-white"
+                        isSelected ? "bg-white text-primary" : "bg-primary text-primary-foreground"
                       }`}
                     >
                       {qty}
@@ -239,9 +237,6 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
                 <Plus className="w-4 h-4 text-white" />
               </button>
             </div>
-            {hasCars && product.avtomobillar.length > 1 && (
-              <p className="text-[11px] text-center text-muted-foreground">{t.otherTypesHint}</p>
-            )}
           </div>
         ) : (
           <button
@@ -309,6 +304,7 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
+          onOpenAutoFocus={(e) => e.preventDefault()}
           className="rounded-t-3xl bg-background border-border max-h-[90vh] overflow-y-auto px-5 pb-8 pt-5"
         >
           <SheetHeader className="text-left mb-5">
@@ -327,7 +323,7 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md max-h-[85vh] overflow-hidden bg-background border-border rounded-2xl p-0">
+      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="sm:max-w-md max-h-[85vh] overflow-hidden bg-background border-border rounded-2xl p-0">
         <div className="overflow-y-auto overflow-x-hidden max-h-[85vh] p-6">
           <DialogHeader className="text-left mb-4">
             <DialogTitle className="text-xl font-extrabold text-foreground leading-tight">
