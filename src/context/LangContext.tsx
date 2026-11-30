@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 
 export type Lang = "uz" | "ru" | "en";
 
@@ -298,6 +298,10 @@ export const LangProvider = ({ children }: { children: ReactNode }) => {
     setLangState(l);
     try { localStorage.setItem(LANG_KEY, l); } catch {}
   };
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   return (
     <LangContext.Provider value={{ lang, setLang, t: T[lang] }}>

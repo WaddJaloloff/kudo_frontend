@@ -30,6 +30,40 @@ interface ProductModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/** Rasm yuklanguncha joyi saqlanadi va markazda aylanuvchi spinner ko'rinadi */
+const LoadingImage = ({ src, alt }: { src: string; alt: string }) => {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div className="relative w-full h-full flex items-center justify-center">
+      {!loaded && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-8 h-8 border-[3px] border-primary/30 border-t-primary rounded-full animate-spin" />
+        </div>
+      )}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
+        className={`max-w-full max-h-full object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+      />
+    </div>
+  );
+};
+
+/** Barcha turlarning rasmlarini oldindan yuklab qo'yish — tur almashganda darhol chiqadi */
+const usePreloadImages = (product: ApiProduct) => {
+  useEffect(() => {
+    const urls = new Set<string>();
+    product.rasmlar.forEach((r) => urls.add(r.rasm));
+    product.variantlar?.forEach((v) => v.rasmlar?.forEach((r) => urls.add(r.rasm)));
+    urls.forEach((u) => {
+      const img = new Image();
+      img.src = u;
+    });
+  }, [product]);
+};
+
 interface DetailsProps {
   product: ApiProduct;
   selectedCar: string | null;
@@ -44,6 +78,7 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
   const [shakeKey, setShakeKey] = useState(0);
   const carSectionRef = useRef<HTMLDivElement>(null);
 
+  usePreloadImages(product);
   const hasCars = product.avtomobillar.length > 0;
   // Har bir mashina turi savatda alohida qator
   const qtyByCar = (car: string | null) => items.find((i) => i.key === lineKey(product.id, car))?.soni ?? 0;
@@ -121,19 +156,17 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
         .kudo-shake { animation: kudo-shake 0.5s ease; }
       `}</style>
 
-      {/* Tanlangan mashina turining rasmlari (bo'lmasa — asosiy mahsulot rasmlari) */}
+      {/* Tanlangan mashina turining rasmlari (bo'lmasa — asosiy mahsulot rasmlari).
+          Balandlik qat'iy — tur almashganda oyna sakramaydi, yuklanayotganda spinner ko'rinadi */}
       {display.rasmlar.length > 0 && (
-        <div
-          key={selectedCar ?? "base"}
-          className="rounded-xl overflow-hidden border border-border bg-secondary/20 w-full min-w-0 animate-in fade-in duration-300"
-        >
+        <div className="rounded-xl overflow-hidden border border-border bg-secondary/20 w-full min-w-0 h-[240px]">
           {display.rasmlar.length === 1 ? (
-            <img src={display.rasmlar[0]} alt={display.nomi} className="w-full object-contain max-h-[240px]" />
+            <LoadingImage key={display.rasmlar[0]} src={display.rasmlar[0]} alt={display.nomi} />
           ) : (
-            <Swiper modules={[Navigation]} navigation spaceBetween={10} slidesPerView={1}>
+            <Swiper key={selectedCar ?? "base"} modules={[Navigation]} navigation spaceBetween={10} slidesPerView={1} className="h-full">
               {display.rasmlar.map((src) => (
-                <SwiperSlide key={src}>
-                  <img src={src} alt={display.nomi} className="w-full object-contain max-h-[240px]" />
+                <SwiperSlide key={src} className="!h-[240px]">
+                  <LoadingImage src={src} alt={display.nomi} />
                 </SwiperSlide>
               ))}
             </Swiper>
