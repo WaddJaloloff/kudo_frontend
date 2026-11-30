@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { ShoppingCart, Plus, Minus, Trash2, ArrowRight, X } from "lucide-react";
+import { ShoppingCart, Plus, Minus, Trash2, Send, X, Loader2 } from "lucide-react";
 import {
   Sheet,
   SheetClose,
@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { useCart } from "@/context/CartContext";
 import { useLang } from "@/context/LangContext";
-import { useNavigate } from "react-router-dom";
+import { formatSom } from "@/lib/product";
 
 declare global {
   interface Window {
@@ -25,9 +25,10 @@ interface CartDrawerProps {
 }
 
 export const CartDrawer = ({ variant }: CartDrawerProps) => {
-  const { items, totalCount, updateQty, removeFromCart, clearCart, setCarForItem } = useCart();
+  const { items, totalCount, totalSum, allPriced, updateQty, removeFromCart, clearCart, setCarForItem } = useCart();
   const { t } = useLang();
-  const navigate = useNavigate();
+  const [checkingOut, setCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [bounce, setBounce] = useState(false);
   const [open, setOpen] = useState(false);
   const prevCount = useRef(totalCount);
@@ -83,11 +84,38 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
     }
   };
 
-  const goToOrder = () => {
-    // Buyurtma sahifasiga o'tganda history.back() chaqirmaslik
-    skipBack.current = true;
-    setOpen(false);
-    navigate("/order");
+  const missingCar = items.some((i) => i.avtomobillar.length > 0 && !i.mashina_turi);
+
+  /** Savatni qoralama buyurtma sifatida saqlab, Telegram botga o'tkazadi */
+  const checkoutInTelegram = async () => {
+    if (missingCar) {
+      setCheckoutError(t.carTypeRequired);
+      return;
+    }
+    setCheckoutError(null);
+    setCheckingOut(true);
+    try {
+      const res = await fetch("/api/checkout/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mahsulotlar: items.map((i) => ({ id: i.id, soni: i.soni, mashina_turi: i.mashina_turi || "" })),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.bot_url) {
+        setCheckoutError(data?.detail || t.checkoutError);
+        return;
+      }
+      if (typeof window.ym === "function") {
+        window.ym(113708440, "reachGoal", "telegram_checkout");
+      }
+      window.location.href = data.bot_url;
+    } catch {
+      setCheckoutError(t.checkoutError);
+    } finally {
+      setCheckingOut(false);
+    }
   };
 
   const isCatalog = variant === "catalog";
@@ -199,6 +227,11 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                       <p className="text-sm font-semibold text-foreground line-clamp-2 leading-tight">
                         {item.nomi}
                       </p>
+                      {item.narx != null && item.narx > 0 && (
+                        <p className="text-xs font-bold text-primary mt-0.5">
+                          {formatSom(item.narx * item.soni)}
+                        </p>
+                      )}
                       {item.avtomobillar && item.avtomobillar.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {item.avtomobillar.map((avto, i) => {
@@ -248,14 +281,30 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
                 ))}
               </div>
 
-              <div className="border-t border-border px-4 py-4 shrink-0">
+              <div className="border-t border-border px-4 py-4 shrink-0 space-y-3">
+                {totalSum > 0 && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">{t.total}</span>
+                    <span className="text-lg font-extrabold text-foreground">
+                      {formatSom(totalSum)}
+                      {!allPriced && <span className="text-xs font-normal text-muted-foreground"> +</span>}
+                    </span>
+                  </div>
+                )}
+                {checkoutError && (
+                  <p className="text-sm font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    {checkoutError}
+                  </p>
+                )}
                 <button
-                  className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold py-3.5 rounded-xl text-base hover:bg-primary/90 active:scale-[0.98] transition-all shadow-lg shadow-primary/25"
-                  onClick={goToOrder}
+                  className="w-full flex items-center justify-center gap-2 bg-[#229ED9] text-white font-bold py-3.5 rounded-xl text-base hover:bg-[#1c8cc2] active:scale-[0.98] transition-all shadow-lg shadow-[#229ED9]/25 disabled:opacity-70"
+                  onClick={checkoutInTelegram}
+                  disabled={checkingOut}
                 >
-                  {t.placeOrder}
-                  <ArrowRight className="w-4 h-4" />
+                  {checkingOut ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
+                  {t.checkoutTelegram}
                 </button>
+                <p className="text-xs text-center text-muted-foreground">{t.checkoutHint}</p>
               </div>
             </>
           )}

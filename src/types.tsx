@@ -1,7 +1,19 @@
+export interface ApiVariant {
+  id: number;
+  avtomobil: string;
+  avtomobil_slug: string;
+  nomi: string;
+  tavsifi: string;
+  narx: number | null;
+  rasm: string | null;
+}
+
 export interface ApiProduct {
   id: number;
   nomi: string;
   tavsifi: string;
+  narx?: number | null;
+  variantlar?: ApiVariant[];
 
   rasmlar: {
     id: number;
@@ -14,9 +26,9 @@ export interface ApiProduct {
     sarlavha: string;
   }[];
 
-  mahsulot_kategoriyasi: string;  // mahsulot kategoriyasi faqat bitta string
-  avtomobillar: string[];         // avtomobillar array
+  mahsulot_kategoriyasi: string;
+  avtomobillar: string[];
 
-  kategoriyalar?: string[];       // ProductModal uchun optional
-  asosiy_rasm?: string;           // optional
+  kategoriyalar?: string[];
+  asosiy_rasm?: string;
 }

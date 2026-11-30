@@ -21,17 +21,8 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useCart } from "@/context/CartContext";
 import { useLang } from "@/context/LangContext";
 import { useState, useEffect, useRef } from "react";
-
-interface ApiProduct {
-  id: number;
-  nomi: string;
-  tavsifi: string;
-  rasmlar: { id: number; rasm: string; asosiy: boolean }[];
-  kategoriyalar: string[];
-  avtomobillar: string[];
-  xususiyatlar: { id: number; sarlavha: string }[];
-  asosiy_rasm?: string;
-}
+import type { ApiProduct } from "@/types";
+import { displayFor, formatSom, toCartItem, baseImage } from "@/lib/product";
 
 interface ProductModalProps {
   product: ApiProduct | null;
@@ -39,20 +30,74 @@ interface ProductModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const ProductDetails = ({ product }: { product: ApiProduct }) => {
+/** Tanlangan mashina uchun tavsiya etilgan ehtiyot qismlar */
+const Recommendations = ({ product, car }: { product: ApiProduct; car: string }) => {
+  const { t } = useLang();
+  const { addToCart, items } = useCart();
+  const [recs, setRecs] = useState<ApiProduct[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/products/${product.id}/tavsiyalar/?mashina=${encodeURIComponent(car)}`)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => alive && setRecs(Array.isArray(data) ? data : []))
+      .catch(() => alive && setRecs([]));
+    return () => {
+      alive = false;
+    };
+  }, [product.id, car]);
+
+  if (recs.length === 0) return null;
+
+  return (
+    <div className="space-y-2.5 pt-2">
+      <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">{t.recommendedFor(car)}</h4>
+      <div className="grid grid-cols-2 gap-2">
+        {recs.map((r) => {
+          const d = displayFor(r, car);
+          const img = d.rasm ?? baseImage(r);
+          const inCart = items.some((i) => i.id === r.id);
+          return (
+            <div key={r.id} className="rounded-xl border border-border bg-card p-2 flex flex-col gap-1.5">
+              {img && (
+                <div className="h-20 rounded-lg bg-secondary/40 overflow-hidden">
+                  <img src={img} alt={d.nomi} className="w-full h-full object-contain" />
+                </div>
+              )}
+              <p className="text-xs font-semibold leading-tight line-clamp-2">{d.nomi}</p>
+              {d.narx != null && <p className="text-xs font-bold text-primary">{formatSom(d.narx)}</p>}
+              <button
+                disabled={inCart}
+                onClick={() => addToCart(toCartItem(r, r.avtomobillar.includes(car) ? car : null))}
+                className="mt-auto rounded-lg px-2 py-1.5 text-[11px] font-bold bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-60 transition-colors"
+              >
+                {inCart ? `✓ ${t.inCart}` : t.addToCart}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+interface DetailsProps {
+  product: ApiProduct;
+  selectedCar: string | null;
+  setSelectedCar: (car: string | null) => void;
+}
+
+const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) => {
   const { t } = useLang();
   const { addToCart, updateQty, items, setCarForItem } = useCart();
   const [copied, setCopied] = useState(false);
-  const [selectedCar, setSelectedCar] = useState<string | null>(null);
   const [carError, setCarError] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
   const carSectionRef = useRef<HTMLDivElement>(null);
 
   const cartItem = items.find((i) => i.id === product.id);
 
-  // Sync selectedCar with cart item or reset when product changes
   useEffect(() => {
-    setSelectedCar(cartItem?.mashina_turi ?? null);
     setCarError(false);
   }, [product.id]);
 
@@ -73,18 +118,10 @@ const ProductDetails = ({ product }: { product: ApiProduct }) => {
       carSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    addToCart({
-      id: product.id,
-      nomi: product.nomi,
-      asosiy_rasm:
-        product.asosiy_rasm ??
-        product.rasmlar.find((r) => r.asosiy)?.rasm ??
-        product.rasmlar[0]?.rasm ??
-        null,
-      avtomobillar: product.avtomobillar,
-      mashina_turi: selectedCar ?? undefined,
-    });
+    addToCart(toCartItem(product, selectedCar));
   };
+
+  const display = displayFor(product, selectedCar);
 
   const productUrl = `${window.location.origin}/products?pid=${product.id}`;
 
@@ -135,8 +172,17 @@ const ProductDetails = ({ product }: { product: ApiProduct }) => {
         .kudo-shake { animation: kudo-shake 0.5s ease; }
       `}</style>
 
-      {/* Carousel */}
-      {product.rasmlar.length > 0 && (
+      {/* Variant rasmi (tanlangan mashina uchun) yoki umumiy karusel */}
+      {display.rasm ? (
+        <div className="rounded-xl overflow-hidden border border-border bg-secondary/20 w-full min-w-0">
+          <img
+            key={display.rasm}
+            src={display.rasm}
+            alt={display.nomi}
+            className="w-full object-contain max-h-[240px] animate-in fade-in duration-300"
+          />
+        </div>
+      ) : product.rasmlar.length > 0 && (
         <div className="rounded-xl overflow-hidden border border-border bg-secondary/20 w-full min-w-0">
           <Swiper modules={[Navigation]} navigation spaceBetween={10} slidesPerView={1}>
             {product.rasmlar.map((img) => (
@@ -196,9 +242,14 @@ const ProductDetails = ({ product }: { product: ApiProduct }) => {
         </div>
       )}
 
+      {/* Narx */}
+      {display.narx != null && (
+        <p className="text-2xl font-extrabold text-foreground">{formatSom(display.narx)}</p>
+      )}
+
       {/* Tavsif */}
-      {product.tavsifi && (
-        <p className="text-muted-foreground leading-relaxed text-sm">{product.tavsifi}</p>
+      {display.tavsifi && (
+        <p className="text-muted-foreground leading-relaxed text-sm">{display.tavsifi}</p>
       )}
 
       {/* Xususiyatlar */}
@@ -259,6 +310,9 @@ const ProductDetails = ({ product }: { product: ApiProduct }) => {
           {t.call} →
         </a>
 
+        {/* Tanlangan mashina uchun tavsiyalar — miqdor kiritilgandan keyin */}
+        {cartItem && selectedCar && <Recommendations product={product} car={selectedCar} />}
+
         {/* Copy / Share URL */}
         <div className="flex gap-2 pt-0.5">
           <button
@@ -294,7 +348,18 @@ const ProductDetails = ({ product }: { product: ApiProduct }) => {
 
 const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
   const isMobile = useIsMobile();
+  const { items } = useCart();
+  const [selectedCar, setSelectedCar] = useState<string | null>(null);
+
+  // Mahsulot almashganda savatdagi tanlovni tiklash
+  useEffect(() => {
+    setSelectedCar(items.find((i) => i.id === product?.id)?.mashina_turi ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   if (!product) return null;
+  const title = displayFor(product, selectedCar).nomi;
+  const details = <ProductDetails product={product} selectedCar={selectedCar} setSelectedCar={setSelectedCar} />;
 
   if (isMobile) {
     return (
@@ -305,13 +370,13 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
         >
           <SheetHeader className="text-left mb-5">
             <SheetTitle className="text-xl font-extrabold text-foreground leading-tight">
-              {product.nomi}
+              {title}
             </SheetTitle>
             <SheetDescription className="sr-only">
               {product.nomi} haqida batafsil ma&apos;lumot
             </SheetDescription>
           </SheetHeader>
-          <ProductDetails product={product} />
+          {details}
         </SheetContent>
       </Sheet>
     );
@@ -323,13 +388,13 @@ const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
         <div className="overflow-y-auto overflow-x-hidden max-h-[85vh] p-6">
           <DialogHeader className="text-left mb-4">
             <DialogTitle className="text-xl font-extrabold text-foreground leading-tight">
-              {product.nomi}
+              {title}
             </DialogTitle>
             <DialogDescription className="sr-only">
               {product.nomi} haqida batafsil ma&apos;lumot
             </DialogDescription>
           </DialogHeader>
-          <ProductDetails product={product} />
+          {details}
         </div>
       </DialogContent>
     </Dialog>

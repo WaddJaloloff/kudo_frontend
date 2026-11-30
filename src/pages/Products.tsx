@@ -3,23 +3,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Minus, ShoppingCart, Search } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 import ProductModal from "@/components/ProductModal";
+import type { ApiProduct } from "@/types";
+import { toCartItem } from "@/lib/product";
 import { CartDrawer } from "@/components/CartDrawer";
 import { useCart } from "@/context/CartContext";
 import { useLang, LangSwitcher } from "@/context/LangContext";
 import Footer from "@/components/Footer";
 import { useSEO } from "@/hooks/useSEO";
-
-interface ApiProduct {
-  id: number;
-  nomi: string;
-  tavsifi: string;
-  rasmlar: { id: number; rasm: string; asosiy: boolean }[];
-  kategoriyalar: string[];
-  mahsulot_kategoriyasi: string;
-  avtomobillar: string[];
-  xususiyatlar: { id: number; sarlavha: string }[];
-  asosiy_rasm?: string;
-}
 
 const Products = () => {
   const { t } = useLang();
@@ -98,16 +88,7 @@ const Products = () => {
       handleOpenProduct(product);
       return;
     }
-    addToCart({
-      id: product.id,
-      nomi: product.nomi,
-      asosiy_rasm:
-        product.asosiy_rasm ??
-        product.rasmlar.find((r) => r.asosiy)?.rasm ??
-        product.rasmlar[0]?.rasm ??
-        null,
-      avtomobillar: [],
-    });
+    addToCart(toCartItem(product));
   };
 
   const handleUpdateQty = (e: React.MouseEvent, id: number, delta: number) => {

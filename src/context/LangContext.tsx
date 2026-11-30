@@ -83,6 +83,11 @@ const T = {
     copied: "Nusxa olindi!",
     share: "Ulashish",
     carTypeRequired: "Iltimos, mashina turini tanlang",
+    total: "Jami",
+    checkoutTelegram: "Telegramda rasmiylashtirish",
+    checkoutHint: "Raqam va manzilni botda bir tugma bilan yuborasiz",
+    checkoutError: "Xatolik yuz berdi. Qaytadan urinib ko'ring.",
+    recommendedFor: (car: string) => `${car} uchun tavsiyalar`,
   },
   ru: {
     home: "Главная",
@@ -164,6 +169,11 @@ const T = {
     copied: "Скопировано!",
     share: "Поделиться",
     carTypeRequired: "Пожалуйста, выберите марку авто",
+    total: "Итого",
+    checkoutTelegram: "Оформить в Telegram",
+    checkoutHint: "Номер и адрес отправите в боте одной кнопкой",
+    checkoutError: "Произошла ошибка. Попробуйте ещё раз.",
+    recommendedFor: (car: string) => `Рекомендуем для ${car}`,
   },
   en: {
     home: "Home",
@@ -245,10 +255,16 @@ const T = {
     copied: "Copied!",
     share: "Share",
     carTypeRequired: "Please select a car type",
+    total: "Total",
+    checkoutTelegram: "Checkout in Telegram",
+    checkoutHint: "Send your phone and address in the bot with one tap",
+    checkoutError: "Something went wrong. Please try again.",
+    recommendedFor: (car: string) => `Recommended for ${car}`,
   },
 } as const;
 
-export type Translations = typeof T.uz;
+type Widen<V> = V extends (...args: infer A) => string ? (...args: A) => string : string;
+export type Translations = { readonly [K in keyof typeof T.uz]: Widen<(typeof T.uz)[K]> };
 
 interface LangContextType {
   lang: Lang;
