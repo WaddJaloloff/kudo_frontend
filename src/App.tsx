@@ -8,6 +8,7 @@ import Index from "./pages/Index";
 import Products from "./pages/Products";
 import NotFound from "./pages/NotFound";
 import LangRedirect from "./pages/LangRedirect";
+import OptomApp from "./optom/OptomApp";
 import { CartProvider } from "./context/CartContext";
 import { LangProvider } from "./context/LangContext";
 
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/products" element={<Products />} />
               <Route path="/order" element={<Navigate to="/products" replace />} />
+              <Route path="/optom" element={<OptomApp />} />
               <Route path="/:lang/*" element={<LangRedirect />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
