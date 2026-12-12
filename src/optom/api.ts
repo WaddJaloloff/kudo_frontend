@@ -111,6 +111,8 @@ export const api = {
   ariza: (id: number) => sorov<Ariza>(`arizalar/${id}/`),
   yuborish: (qatorlar: { mahsulot_id: number; birlik: Birlik; soni: number }[], izoh: string) =>
     sorov<Ariza>("arizalar/", { method: "POST", body: JSON.stringify({ qatorlar, izoh }) }),
+  olibTashla: (id: number, qatorId: number) =>
+    sorov<Ariza>(`arizalar/${id}/taklif/${qatorId}/olib-tashlash/`, { method: "POST" }),
   amal: (id: number, amal: "tasdiqlash" | "qaytarish" | "bekor", izoh = "") =>
     sorov<Ariza>(`arizalar/${id}/${amal}/`, { method: "POST", body: JSON.stringify({ izoh }) }),
 };

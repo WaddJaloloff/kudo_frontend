@@ -3,12 +3,13 @@ import { ArizalarRoyxati, ArizaKorinish } from "./Arizalar";
 import { Katalog } from "./Katalog";
 import { Kirish } from "./Kirish";
 import { ApiXato, Ariza, ArizaQisqa, Katalog as KatalogT, api, telegramYukla, tg, tokenOchir, tokenOl } from "./api";
-import { Navbar, Spinner } from "./ui";
+import { Navbar, SorovProvider, Spinner, useSorov } from "./ui";
 
 type Ekran = { nom: "katalog" } | { nom: "arizalar" } | { nom: "ariza"; id: number };
 
 /** /optom — ulgurji mijozlar uchun Telegram webview ilovasi. */
-const OptomApp = () => {
+const OptomIchki = () => {
+  const sora = useSorov();
   const [tayyor, setTayyor] = useState(false);
   const [kirgan, setKirgan] = useState(!!tokenOl());
   const [katalog, setKatalog] = useState<KatalogT | null>(null);
@@ -79,7 +80,7 @@ const OptomApp = () => {
         kutilmoqda={kutilmoqda}
         faol={ekran.nom === "katalog" ? "katalog" : "arizalar"}
         onArizalar={() => (ekran.nom === "katalog" ? (arizalarniYukla(), setEkran({ nom: "arizalar" })) : setEkran({ nom: "katalog" }))}
-        onChiqish={() => window.confirm("Chiqasizmi? Qayta kirish uchun kod kerak bo'ladi.") && chiqish()}
+        onChiqish={async () => { if (await sora("Chiqasizmi? Qayta kirish uchun kod kerak bo'ladi.", "Ha, chiqish")) chiqish(); }}
       />
       {xato && (
         <div className="m-3 p-3 rounded-lg bg-red-50 text-red-700 text-center">
@@ -101,5 +102,11 @@ const OptomApp = () => {
     </div>
   );
 };
+
+const OptomApp = () => (
+  <SorovProvider>
+    <OptomIchki />
+  </SorovProvider>
+);
 
 export default OptomApp;

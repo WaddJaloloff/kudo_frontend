@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, ChevronRight, Loader2, MessageSquare, PencilLine, XCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Loader2, MessageSquare, MinusCircle, PencilLine, XCircle } from "lucide-react";
 import { Ariza, ArizaQatori, ArizaQisqa, HOLAT_MIJOZ, HOLAT_RANG, api, havolaOch, som, tg } from "./api";
-import { Lightbox, Rasm, Spinner } from "./ui";
+import { Lightbox, Rasm, Spinner, useSorov } from "./ui";
 
 const sana = (s: string) =>
   new Date(s).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -12,7 +12,12 @@ export const ArizalarRoyxati = ({ arizalar, onOch, onKatalog }: {
   if (!arizalar) return <Spinner />;
   return (
     <div className="p-3 space-y-3">
-      <h2 className="text-xl font-extrabold px-1">Arizalarim</h2>
+      <div className="flex items-center gap-2">
+        <button onClick={onKatalog} className="h-11 px-3 rounded-lg bg-white border flex items-center gap-1 font-semibold active:scale-95">
+          <ArrowLeft className="w-5 h-5" /> Orqaga
+        </button>
+        <h2 className="text-xl font-extrabold ml-1">Arizalarim</h2>
+      </div>
       {arizalar.length === 0 && (
         <div className="text-center py-10 text-gray-500">
           Hali ariza yo'q.
@@ -54,7 +59,7 @@ const Belgi = ({ o }: { o: string }) =>
       : o === "olib_tashlandi" ? <span className="px-2 py-0.5 rounded bg-red-600 text-white text-[11px] font-bold">OLIB TASHLANDI</span>
         : null;
 
-const Qator = ({ q, onRasm }: { q: ArizaQatori; onRasm: () => void }) => {
+const Qator = ({ q, onRasm, onOlibTashla }: { q: ArizaQatori; onRasm: () => void; onOlibTashla?: () => void }) => {
   const tashlandi = q.ozgarish === "olib_tashlandi";
   const soniOzgardi = q.ozgarish === "ozgardi" && (q.asl_soni !== q.soni || q.asl_birlik !== q.birlik);
   const narxOzgardi = q.ozgarish === "ozgardi" && q.asl_narx_dona !== q.narx_dona;
@@ -81,6 +86,12 @@ const Qator = ({ q, onRasm }: { q: ArizaQatori; onRasm: () => void }) => {
             <MessageSquare className="w-4 h-4 shrink-0 mt-0.5" /> {q.izoh}
           </div>
         )}
+        {onOlibTashla && (
+          <button onClick={onOlibTashla}
+            className="mt-2 h-10 px-3 rounded-lg border-2 border-red-300 bg-white text-red-600 text-[14px] font-bold flex items-center gap-1.5 active:scale-95">
+            <MinusCircle className="w-5 h-5" /> Kerak emas, olib tashlash
+          </button>
+        )}
       </div>
     </div>
   );
@@ -104,6 +115,7 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
   const [qaytarRejim, setQaytarRejim] = useState(false);
   const [izoh, setIzoh] = useState("");
   const [rasm, setRasm] = useState<ArizaQatori | null>(null);
+  const sora = useSorov();
 
   const yukla = useCallback(() => api.ariza(id).then(setA).catch((e) => setXato(e.message)), [id]);
   useEffect(() => {
@@ -127,6 +139,17 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
       setXato((e as Error).message);
     } finally {
       setBand("");
+    }
+  };
+
+  const taklifniOlibTashla = async (q: ArizaQatori) => {
+    if (!(await sora(`«${q.nomi}» taklifini haqiqatan olib tashlaysizmi?`, "Ha, olib tashlash"))) return;
+    setXato("");
+    try {
+      setA(await api.olibTashla(id, q.id));
+      tg()?.HapticFeedback?.notificationOccurred("success");
+    } catch (e) {
+      setXato((e as Error).message);
     }
   };
 
@@ -160,13 +183,16 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
         <div className="mx-3 mt-3 rounded-xl bg-white border p-3 text-[13px] space-y-1">
           <div className="font-bold text-[14px]">Biz nimalarni o'zgartirdik:</div>
           <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-amber-400" /> Sariq — soni yoki narxi o'zgardi (eskisi chizilgan)</div>
-          <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-green-500" /> Yashil — biz qo'shimcha taklif qilyapmiz</div>
+          <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-green-500 shrink-0" /> Yashil — biz qo'shimcha taklif qilyapmiz (kerak bo'lmasa olib tashlashingiz mumkin)</div>
           <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-red-500" /> Qizil — bu mahsulot olib tashlandi</div>
         </div>
       )}
 
       <div className="mx-3 mt-3 bg-white rounded-xl border overflow-hidden">
-        {a.qatorlar.map((q) => <Qator key={q.id} q={q} onRasm={() => setRasm(q)} />)}
+        {a.qatorlar.map((q) => (
+          <Qator key={q.id} q={q} onRasm={() => setRasm(q)}
+            onOlibTashla={a.holat === "mijozda" && q.ozgarish === "yangi" ? () => taklifniOlibTashla(q) : undefined} />
+        ))}
       </div>
 
       {/* Hisob */}
@@ -242,7 +268,7 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
       )}
 
       {["yangi", "korilmoqda", "mijozda", "qaytarildi", "tasdiqlandi"].includes(a.holat) && (
-        <button onClick={() => window.confirm("Arizani bekor qilasizmi?") && amal("bekor")} disabled={!!band}
+        <button onClick={async () => { if (await sora("Arizani haqiqatan bekor qilasizmi?", "Ha, bekor qilish")) amal("bekor"); }} disabled={!!band}
           className="mx-auto mt-6 flex items-center gap-1 text-red-600 font-semibold text-[15px] h-11 px-4">
           <XCircle className="w-5 h-5" /> Arizani bekor qilish
         </button>

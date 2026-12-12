@@ -1,7 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ChevronUp, Loader2, Search, Send, Trash2, X } from "lucide-react";
 import { Ariza, Birlik, Katalog as KatalogT, Mahsulot, api, chegirmaFoizi, som, tg, tokenOl } from "./api";
-import { ChegirmaBanner, Lightbox, Rasm, keyingiPogona, mln } from "./ui";
+import { ChegirmaBanner, Lightbox, Rasm, keyingiPogona, mln, useSorov } from "./ui";
 
 type Tanlov = { birlik: Birlik; soni: number };
 type Tanlovlar = Record<number, Tanlov>;
@@ -80,6 +80,7 @@ export const Katalog = ({ katalog, onYuborildi }: { katalog: KatalogT; onYuboril
   const [izoh, setIzoh] = useState("");
   const [yuborilmoqda, setYuborilmoqda] = useState(false);
   const [xato, setXato] = useState("");
+  const sora = useSorov();
 
   useEffect(() => {
     const t = setTimeout(() => localStorage.setItem(savatKalit(), JSON.stringify(tanlov)), 300);
@@ -190,7 +191,7 @@ export const Katalog = ({ katalog, onYuborildi }: { katalog: KatalogT; onYuboril
                       {t.soni} {t.birlik}{t.birlik === "pachka" && m.pachka_soni > 1 ? ` (${t.soni * m.pachka_soni} dona)` : ""} = <b>{som(qatorSumma(m, t))}</b>
                     </div>
                   </div>
-                  <button onClick={() => ozgartir(m, { soni: 0 })} aria-label="O'chirish"
+                  <button onClick={async () => { if (await sora(`«${m.nomi}» ni haqiqatan o'chirmoqchimisiz?`)) ozgartir(m, { soni: 0 }); }} aria-label="O'chirish"
                     className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center active:scale-95">
                     <Trash2 className="w-5 h-5" />
                   </button>

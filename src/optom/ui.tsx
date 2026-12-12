@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { ClipboardList, ImageOff, LogOut, X } from "lucide-react";
 import kudoLogo from "@/assets/kudo.png";
 import { Chegirma } from "./api";
@@ -120,3 +120,39 @@ export const Spinner = () => (
     <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
   </div>
 );
+
+// ── «Haqiqatan ...? Ha / Yo'q» oynasi (window.confirm o'rniga — katta, tushunarli) ──
+type SorovFn = (savol: string, haMatn?: string) => Promise<boolean>;
+const SorovCtx = createContext<SorovFn>(async (s) => window.confirm(s));
+export const useSorov = () => useContext(SorovCtx);
+
+export const SorovProvider = ({ children }: { children: React.ReactNode }) => {
+  const [holat, setHolat] = useState<{ savol: string; ha: string } | null>(null);
+  const hal = useRef<(v: boolean) => void>();
+  const sora = useCallback<SorovFn>((savol, ha = "Ha") => new Promise((resolve) => {
+    hal.current = resolve;
+    setHolat({ savol, ha });
+  }), []);
+  const javob = (v: boolean) => {
+    hal.current?.(v);
+    setHolat(null);
+  };
+  return (
+    <SorovCtx.Provider value={sora}>
+      {children}
+      {holat && (
+        <div className="fixed inset-0 z-[120] bg-black/50 flex items-end sm:items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => javob(false)}>
+          <div className="w-full max-w-sm bg-white rounded-2xl p-5 shadow-xl animate-in slide-in-from-bottom-4 duration-200"
+            onClick={(e) => e.stopPropagation()}>
+            <p className="text-lg font-bold text-center leading-snug">{holat.savol}</p>
+            <div className="grid grid-cols-2 gap-3 mt-5">
+              <button onClick={() => javob(false)} className="h-14 rounded-xl border-2 border-gray-300 text-lg font-bold active:scale-[.98]">Yo'q</button>
+              <button onClick={() => javob(true)} className="h-14 rounded-xl bg-primary text-white text-lg font-bold active:scale-[.98]">{holat.ha}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </SorovCtx.Provider>
+  );
+};
