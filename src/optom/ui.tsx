@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { ClipboardList, ImageOff, LogOut, X } from "lucide-react";
 import kudoLogo from "@/assets/kudo.png";
-import { Chegirma, som } from "./api";
+import { Chegirma } from "./api";
 
 /** Rasm ustiga bosilganda to'liq ekranda kattalashtirib ko'rsatadi. */
 export const Lightbox = ({ src, nomi, onClose }: { src: string; nomi: string; onClose: () => void }) => {
@@ -11,7 +11,7 @@ export const Lightbox = ({ src, nomi, onClose }: { src: string; nomi: string; on
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[100] bg-black/90 flex flex-col" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] bg-black/90 flex flex-col animate-in fade-in duration-200" onClick={onClose}>
       <div className="flex items-center justify-between p-3 text-white">
         <span className="text-base font-semibold pr-4 line-clamp-2">{nomi}</span>
         <button aria-label="Yopish" className="shrink-0 w-12 h-12 rounded-full bg-white/15 flex items-center justify-center">
@@ -19,7 +19,7 @@ export const Lightbox = ({ src, nomi, onClose }: { src: string; nomi: string; on
         </button>
       </div>
       <div className="flex-1 flex items-center justify-center p-2">
-        <img src={src} alt={nomi} className="max-w-full max-h-full object-contain" />
+        <img src={src} alt={nomi} className="max-w-full max-h-full object-contain animate-in zoom-in-90 duration-200" />
       </div>
       <p className="text-center text-white/60 text-sm pb-6">Yopish uchun istalgan joyga bosing</p>
     </div>
@@ -30,7 +30,7 @@ export const Rasm = ({ src, nomi, onOpen, size = 56 }: { src: string | null; nom
   src ? (
     <button type="button" onClick={onOpen} className="block shrink-0 rounded-md overflow-hidden border bg-white"
       style={{ width: size, height: size }} aria-label={`${nomi} rasmini kattalashtirish`}>
-      <img src={src} alt={nomi} loading="lazy" className="w-full h-full object-cover" />
+      <img src={src} alt={nomi} loading="lazy" decoding="async" className="w-full h-full object-cover" />
     </button>
   ) : (
     <div className="shrink-0 rounded-md border bg-gray-50 flex items-center justify-center text-gray-300"
@@ -40,19 +40,16 @@ export const Rasm = ({ src, nomi, onOpen, size = 56 }: { src: string | null; nom
   );
 
 export const Navbar = ({
-  ism, onArizalar, onChiqish, kutilmoqda, faol,
-}: { ism: string; onArizalar: () => void; onChiqish: () => void; kutilmoqda: number; faol: "katalog" | "arizalar" }) => (
-  <header className="sticky top-0 z-30 bg-primary text-white shadow">
+  onArizalar, onChiqish, kutilmoqda, faol,
+}: { onArizalar: () => void; onChiqish: () => void; kutilmoqda: number; faol: "katalog" | "arizalar" }) => (
+  <header className="sticky top-0 z-30 bg-primary text-white shadow-md">
     <div className="flex items-center gap-2 px-3 h-14">
-      <div className="flex-1 min-w-0 leading-tight">
-        <div className="flex items-center gap-1.5">
-          <img src={kudoLogo} alt="KUDO" className="h-4 w-auto brightness-0 invert" />
-          <span className="text-[11px] font-bold uppercase tracking-wider opacity-90">optom</span>
-        </div>
-        <div className="text-[13px] font-semibold truncate mt-0.5">{ism}</div>
+      <div className="flex-1 min-w-0 flex items-center gap-2">
+        <img src={kudoLogo} alt="KUDO" className="h-5 w-auto brightness-0 invert" />
+        <span className="text-[12px] font-extrabold uppercase tracking-[.2em] border-l border-white/40 pl-2">Optom</span>
       </div>
       <button onClick={onArizalar}
-        className={`relative shrink-0 flex items-center gap-1.5 h-10 px-3 rounded-lg text-sm font-semibold ${faol === "arizalar" ? "bg-white text-primary" : "bg-white/15"}`}>
+        className={`relative shrink-0 flex items-center gap-1.5 h-10 px-3 rounded-lg text-sm font-semibold transition-colors active:scale-95 ${faol === "arizalar" ? "bg-white text-primary" : "bg-white/15"}`}>
         <ClipboardList className="w-5 h-5" />
         Arizalarim
         {kutilmoqda > 0 && (
@@ -61,42 +58,58 @@ export const Navbar = ({
           </span>
         )}
       </button>
-      <button onClick={onChiqish} aria-label="Chiqish" className="shrink-0 h-10 w-10 rounded-lg bg-white/15 flex items-center justify-center">
+      <button onClick={onChiqish} aria-label="Chiqish" className="shrink-0 h-10 w-10 rounded-lg bg-white/15 flex items-center justify-center active:scale-95 transition-transform">
         <LogOut className="w-5 h-5" />
       </button>
     </div>
   </header>
 );
 
-const mln = (n: number) => `${(n / 1_000_000).toLocaleString("ru-RU")} mln`;
+export const mln = (n: number) => `${(n / 1_000_000).toLocaleString("ru-RU")} mln`;
 
-/** Chegirma banneri: pog'onalar va keyingi pog'onagacha qancha qolgani. */
-export const ChegirmaBanner = ({ pogonalar, summa }: { pogonalar: Chegirma[]; summa: number }) => {
-  if (!pogonalar.length) return null;
+/** Keyingi chegirma pog'onasi va unga qancha qolgani. */
+export const keyingiPogona = (pogonalar: Chegirma[], summa: number) => {
   const tartib = [...pogonalar].sort((a, b) => a.min_summa - b.min_summa);
   const joriy = tartib.filter((p) => summa >= p.min_summa).pop();
   const keyingi = tartib.find((p) => summa < p.min_summa);
+  const oldingi = joriy?.min_summa || 0;
+  const foiz = keyingi ? Math.min(100, Math.max(0, ((summa - oldingi) / (keyingi.min_summa - oldingi)) * 100)) : 100;
+  return { tartib, joriy, keyingi, qoldi: keyingi ? keyingi.min_summa - summa : 0, progress: foiz };
+};
+
+const Shesterna = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 100 100" className={className} fill="none" stroke="currentColor" strokeWidth="5">
+    <circle cx="50" cy="50" r="18" />
+    <path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M80 20L70 30M30 70L20 80" strokeLinecap="round" />
+    <circle cx="50" cy="50" r="32" />
+  </svg>
+);
+
+/** Chegirma banneri — KUDO uslubida: qizil + qora diagonal, shesterna naqshi. Ixcham (qidiruv birinchi ekranda ko'rinadi). */
+export const ChegirmaBanner = ({ pogonalar, summa }: { pogonalar: Chegirma[]; summa: number }) => {
+  if (!pogonalar.length) return null;
+  const { tartib, joriy } = keyingiPogona(pogonalar, summa);
   return (
-    <div className="mx-3 mt-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black p-3 shadow-sm">
-      <div className="text-[15px] font-extrabold mb-2">🎁 Ko'p olsangiz — chegirma!</div>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${tartib.length}, minmax(0, 1fr))` }}>
-        {tartib.map((p) => {
-          const bu = joriy?.min_summa === p.min_summa;
-          return (
-            <div key={p.min_summa}
-              className={`rounded-lg text-center py-1.5 ${bu ? "bg-white ring-2 ring-black" : "bg-white/40"}`}>
-              <div className="text-xl font-black leading-none">{p.foiz}%</div>
-              <div className="text-[11px] font-semibold mt-0.5">{mln(p.min_summa)}+</div>
-            </div>
-          );
-        })}
+    <div className="mx-3 mt-3 relative overflow-hidden rounded-2xl bg-primary text-white shadow-lg">
+      <div className="absolute inset-y-0 right-0 w-[34%] bg-[#141414]" style={{ clipPath: "polygon(22% 0, 100% 0, 100% 100%, 0 100%)" }}>
+        <Shesterna className="absolute -right-4 -top-4 w-20 h-20 text-white/10" />
+        <Shesterna className="absolute right-6 -bottom-6 w-16 h-16 text-white/10" />
       </div>
-      <div className="text-[13px] font-semibold mt-2">
-        {keyingi
-          ? summa > 0
-            ? <>Yana <b>{som(keyingi.min_summa - summa)}</b> qo'shsangiz — <b>{keyingi.foiz}%</b> chegirma</>
-            : <>{mln(keyingi.min_summa)} so'mdan ortiq xaridga <b>{keyingi.foiz}%</b> chegirma</>
-          : <>✅ Sizga eng katta — <b>{joriy?.foiz}%</b> chegirma!</>}
+      <div className="relative px-4 py-3">
+        <div className="text-[11px] font-bold uppercase tracking-[.18em] text-white/80">Optom chegirma</div>
+        <div className="text-[19px] font-black leading-tight">Ko'proq oling — kamroq to'lang</div>
+        <div className="flex gap-2 mt-2.5">
+          {tartib.map((p) => {
+            const bu = joriy?.min_summa === p.min_summa;
+            return (
+              <div key={p.min_summa}
+                className={`flex-1 rounded-xl px-2 py-1.5 text-center transition-all duration-300 ${bu ? "bg-white text-primary scale-105 shadow-md" : "bg-white/15 backdrop-blur-sm"}`}>
+                <div className="text-[20px] font-black leading-none">−{p.foiz}%</div>
+                <div className={`text-[11px] font-semibold mt-0.5 ${bu ? "text-gray-700" : "text-white/85"}`}>{mln(p.min_summa)}+</div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

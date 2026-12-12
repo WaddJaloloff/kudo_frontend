@@ -18,6 +18,7 @@ const OptomApp = () => {
     return id ? { nom: "ariza", id } : { nom: "katalog" };
   });
   const [xato, setXato] = useState("");
+  const [chiqishSababi, setChiqishSababi] = useState("");
 
   const setEkran = (e: Ekran) => {
     setEkranAsl(e);
@@ -41,7 +42,10 @@ const OptomApp = () => {
   }, []);
 
   const xatoUshla = useCallback((e: unknown) => {
-    if (e instanceof ApiXato && e.status === 401) chiqish();
+    if (e instanceof ApiXato && (e.status === 401 || e.status === 403)) {
+      setChiqishSababi(e.message);
+      chiqish();
+    }
     else setXato((e as Error).message);
   }, [chiqish]);
 
@@ -56,15 +60,22 @@ const OptomApp = () => {
     if (tg()?.initData) api.kirish(tokenOl(), tg()!.initData).catch(() => undefined);
   }, [kirgan, tayyor, xatoUshla, arizalarniYukla]);
 
+  useEffect(() => {
+    if (!kirgan) return;
+    const tekshir = () => document.visibilityState === "visible" && arizalarniYukla();
+    const t = setInterval(tekshir, 60_000);
+    document.addEventListener("visibilitychange", tekshir);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", tekshir); };
+  }, [kirgan, arizalarniYukla]);
+
   if (!tayyor) return <Spinner />;
-  if (!kirgan) return <Kirish onKirdi={() => setKirgan(true)} />;
+  if (!kirgan) return <Kirish xabar={chiqishSababi} onKirdi={() => { setChiqishSababi(""); setKirgan(true); }} />;
 
   const kutilmoqda = (arizalar || []).filter((a) => a.holat === "mijozda" || a.holat === "tasdiqlandi").length;
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className="min-h-screen bg-gray-50 text-gray-900 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation]">
       <Navbar
-        ism={katalog?.mijoz.ism || ""}
         kutilmoqda={kutilmoqda}
         faol={ekran.nom === "katalog" ? "katalog" : "arizalar"}
         onArizalar={() => (ekran.nom === "katalog" ? (arizalarniYukla(), setEkran({ nom: "arizalar" })) : setEkran({ nom: "katalog" }))}
@@ -76,6 +87,7 @@ const OptomApp = () => {
           <button onClick={() => window.location.reload()} className="block mx-auto mt-2 underline font-semibold">Qayta yuklash</button>
         </div>
       )}
+      <div key={ekran.nom === "ariza" ? `a${ekran.id}` : ekran.nom} className="animate-in fade-in duration-200">
       {ekran.nom === "katalog" && (katalog
         ? <Katalog katalog={katalog} onYuborildi={(a: Ariza) => { arizalarniYukla(); setEkran({ nom: "ariza", id: a.id }); }} />
         : !xato && <Spinner />)}
@@ -85,6 +97,7 @@ const OptomApp = () => {
       {ekran.nom === "ariza" && (
         <ArizaKorinish key={ekran.id} id={ekran.id} onOrqaga={() => setEkran({ nom: "arizalar" })} onYangilandi={arizalarniYukla} />
       )}
+      </div>
     </div>
   );
 };

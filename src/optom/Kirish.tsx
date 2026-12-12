@@ -4,9 +4,9 @@ import kudoLogo from "@/assets/kudo.png";
 import { api, tg, tokenSaqla } from "./api";
 
 /** Birinchi ekran: tokenni kiritish (bir marta). */
-export const Kirish = ({ onKirdi }: { onKirdi: (ism: string) => void }) => {
+export const Kirish = ({ onKirdi, xabar = "" }: { onKirdi: (ism: string) => void; xabar?: string }) => {
   const [token, setToken] = useState("");
-  const [xato, setXato] = useState("");
+  const [xato, setXato] = useState(xabar);
   const [yuklanmoqda, setYuklanmoqda] = useState(false);
 
   const kir = async (t = token) => {
@@ -43,7 +43,7 @@ export const Kirish = ({ onKirdi }: { onKirdi: (ism: string) => void }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-5 py-10">
+    <div className="min-h-screen bg-gray-50 flex flex-col animate-in fade-in duration-300 items-center justify-center px-5 py-10">
       <img src={kudoLogo} alt="KUDO" className="h-14 mb-4" />
       <h1 className="text-2xl font-extrabold text-center">Optom do'kon</h1>
       <p className="text-center text-gray-600 mt-2 mb-6 text-base">
