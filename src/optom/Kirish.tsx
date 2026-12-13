@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardPaste, KeyRound, Loader2 } from "lucide-react";
+import { KeyRound, Loader2 } from "lucide-react";
 import kudoLogo from "@/assets/kudo.png";
 import { api, tg, tokenSaqla } from "./api";
 
@@ -30,18 +30,6 @@ export const Kirish = ({ onKirdi, xabar = "" }: { onKirdi: (ism: string) => void
     }
   };
 
-  const qoy = async () => {
-    try {
-      const t = (await navigator.clipboard.readText()).trim();
-      if (t) {
-        setToken(t);
-        kir(t);
-      }
-    } catch {
-      setXato("Nusxalangan kodni pastdagi katakka bosib turib «Вставить / Qo'yish» ni tanlang");
-    }
-  };
-
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col animate-in fade-in duration-300 items-center justify-center px-5 py-10">
       <img src={kudoLogo} alt="KUDO" className="h-14 mb-4" />
@@ -61,10 +49,6 @@ export const Kirish = ({ onKirdi, xabar = "" }: { onKirdi: (ism: string) => void
             className="w-full h-14 pl-12 pr-3 rounded-xl border-2 border-gray-300 focus:border-primary outline-none text-lg font-mono tracking-wide bg-white"
           />
         </div>
-        <button onClick={qoy} type="button"
-          className="w-full h-14 rounded-xl border-2 border-primary text-primary font-bold text-lg flex items-center justify-center gap-2 bg-white active:scale-[.98]">
-          <ClipboardPaste className="w-6 h-6" /> Nusxalangan kodni qo'yish
-        </button>
         <button onClick={() => kir()} disabled={yuklanmoqda}
           className="w-full h-14 rounded-xl bg-primary text-white font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[.98]">
           {yuklanmoqda && <Loader2 className="w-6 h-6 animate-spin" />} Kirish

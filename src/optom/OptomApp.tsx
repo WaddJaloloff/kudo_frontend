@@ -80,7 +80,7 @@ const OptomIchki = () => {
         kutilmoqda={kutilmoqda}
         faol={ekran.nom === "katalog" ? "katalog" : "arizalar"}
         onArizalar={() => (ekran.nom === "katalog" ? (arizalarniYukla(), setEkran({ nom: "arizalar" })) : setEkran({ nom: "katalog" }))}
-        onChiqish={async () => { if (await sora("Chiqasizmi? Qayta kirish uchun kod kerak bo'ladi.", "Ha, chiqish")) chiqish(); }}
+        onChiqish={async () => { if (await sora("Chiqasizmi? Qayta kirish uchun kod kerak bo'ladi.", "Chiqish")) chiqish(); }}
       />
       {xato && (
         <div className="m-3 p-3 rounded-lg bg-red-50 text-red-700 text-center">

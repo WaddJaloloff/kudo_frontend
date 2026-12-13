@@ -43,13 +43,13 @@ export const Navbar = ({
   onArizalar, onChiqish, kutilmoqda, faol,
 }: { onArizalar: () => void; onChiqish: () => void; kutilmoqda: number; faol: "katalog" | "arizalar" }) => (
   <header className="sticky top-0 z-30 bg-primary text-white shadow-md">
-    <div className="flex items-center gap-2 px-3 h-14">
+    <div className="flex items-center gap-2 px-3 h-12">
       <div className="flex-1 min-w-0 flex items-center gap-2">
         <img src={kudoLogo} alt="KUDO" className="h-5 w-auto brightness-0 invert" />
         <span className="text-[12px] font-extrabold uppercase tracking-[.2em] border-l border-white/40 pl-2">Optom</span>
       </div>
       <button onClick={onArizalar}
-        className={`relative shrink-0 flex items-center gap-1.5 h-10 px-3 rounded-lg text-sm font-semibold transition-colors active:scale-95 ${faol === "arizalar" ? "bg-white text-primary" : "bg-white/15"}`}>
+        className={`relative shrink-0 flex items-center gap-1.5 h-9 px-3 rounded-lg text-sm font-semibold transition-colors active:scale-95 ${faol === "arizalar" ? "bg-white text-primary" : "bg-white/15"}`}>
         <ClipboardList className="w-5 h-5" />
         Arizalarim
         {kutilmoqda > 0 && (
@@ -58,7 +58,7 @@ export const Navbar = ({
           </span>
         )}
       </button>
-      <button onClick={onChiqish} aria-label="Chiqish" className="shrink-0 h-10 w-10 rounded-lg bg-white/15 flex items-center justify-center active:scale-95 transition-transform">
+      <button onClick={onChiqish} aria-label="Chiqish" className="shrink-0 h-9 w-9 rounded-lg bg-white/15 flex items-center justify-center active:scale-95 transition-transform">
         <LogOut className="w-5 h-5" />
       </button>
     </div>
@@ -90,22 +90,24 @@ export const ChegirmaBanner = ({ pogonalar, summa }: { pogonalar: Chegirma[]; su
   if (!pogonalar.length) return null;
   const { tartib, joriy } = keyingiPogona(pogonalar, summa);
   return (
-    <div className="mx-3 mt-3 relative overflow-hidden rounded-2xl bg-primary text-white shadow-lg">
-      <div className="absolute inset-y-0 right-0 w-[34%] bg-[#141414]" style={{ clipPath: "polygon(22% 0, 100% 0, 100% 100%, 0 100%)" }}>
-        <Shesterna className="absolute -right-4 -top-4 w-20 h-20 text-white/10" />
-        <Shesterna className="absolute right-6 -bottom-6 w-16 h-16 text-white/10" />
+    <div className="mx-3 mt-2 relative overflow-hidden rounded-xl bg-primary text-white shadow-md">
+      <div className="absolute inset-y-0 right-0 w-[30%] bg-[#141414]" style={{ clipPath: "polygon(25% 0, 100% 0, 100% 100%, 0 100%)" }}>
+        <Shesterna className="absolute -right-3 -top-3 w-14 h-14 text-white/10" />
+        <Shesterna className="absolute right-8 -bottom-5 w-12 h-12 text-white/10" />
       </div>
-      <div className="relative px-4 py-3">
-        <div className="text-[11px] font-bold uppercase tracking-[.18em] text-white/80">Optom chegirma</div>
-        <div className="text-[19px] font-black leading-tight">Ko'proq oling — kamroq to'lang</div>
-        <div className="flex gap-2 mt-2.5">
+      <div className="relative px-3 py-2 flex items-center gap-3">
+        <div className="shrink-0 leading-tight">
+          <div className="text-[10px] font-bold uppercase tracking-[.15em] text-white/80">Optom</div>
+          <div className="text-[15px] font-black">chegirma</div>
+        </div>
+        <div className="flex-1 flex gap-1.5">
           {tartib.map((p) => {
             const bu = joriy?.min_summa === p.min_summa;
             return (
               <div key={p.min_summa}
-                className={`flex-1 rounded-xl px-2 py-1.5 text-center transition-all duration-300 ${bu ? "bg-white text-primary scale-105 shadow-md" : "bg-white/15 backdrop-blur-sm"}`}>
-                <div className="text-[20px] font-black leading-none">−{p.foiz}%</div>
-                <div className={`text-[11px] font-semibold mt-0.5 ${bu ? "text-gray-700" : "text-white/85"}`}>{mln(p.min_summa)}+</div>
+                className={`flex-1 rounded-lg px-1 py-1 text-center transition-all duration-300 ${bu ? "bg-white text-primary shadow" : "bg-white/15"}`}>
+                <div className="text-[16px] font-black leading-none">−{p.foiz}%</div>
+                <div className={`text-[10px] font-semibold mt-0.5 ${bu ? "text-gray-700" : "text-white/85"}`}>{mln(p.min_summa)}+</div>
               </div>
             );
           })}
@@ -147,8 +149,8 @@ export const SorovProvider = ({ children }: { children: React.ReactNode }) => {
             onClick={(e) => e.stopPropagation()}>
             <p className="text-lg font-bold text-center leading-snug">{holat.savol}</p>
             <div className="grid grid-cols-2 gap-3 mt-5">
-              <button onClick={() => javob(false)} className="h-14 rounded-xl border-2 border-gray-300 text-lg font-bold active:scale-[.98]">Yo'q</button>
-              <button onClick={() => javob(true)} className="h-14 rounded-xl bg-primary text-white text-lg font-bold active:scale-[.98]">{holat.ha}</button>
+              <button onClick={() => javob(false)} className="h-14 rounded-xl border-2 border-gray-300 text-lg font-bold whitespace-nowrap active:scale-[.98]">Yo'q</button>
+              <button onClick={() => javob(true)} className="h-14 rounded-xl bg-primary text-white text-lg font-bold whitespace-nowrap active:scale-[.98]">{holat.ha}</button>
             </div>
           </div>
         </div>

@@ -143,7 +143,7 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
   };
 
   const taklifniOlibTashla = async (q: ArizaQatori) => {
-    if (!(await sora(`«${q.nomi}» taklifini haqiqatan olib tashlaysizmi?`, "Ha, olib tashlash"))) return;
+    if (!(await sora(`«${q.nomi}» taklifini haqiqatan olib tashlaysizmi?`, "Olib tashlash"))) return;
     setXato("");
     try {
       setA(await api.olibTashla(id, q.id));
@@ -154,7 +154,6 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
   };
 
   if (!a) return xato ? <p className="p-6 text-center text-red-600">{xato}</p> : <Spinner />;
-  const ozgarishlar = a.qatorlar.some((q) => q.ozgarish);
   const jamiOzgardi = a.ozgarishlar_korinadi && a.asl_jami && a.asl_jami !== a.jami;
 
   return (
@@ -176,15 +175,6 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
         <div className="mx-3 mt-3 rounded-xl bg-blue-600 text-white p-4">
           <div className="text-[13px] font-bold opacity-80 flex items-center gap-1"><MessageSquare className="w-4 h-4" /> KUDO menejeridan xabar</div>
           <p className="text-base mt-1 whitespace-pre-line">{a.admin_izohi}</p>
-        </div>
-      )}
-
-      {ozgarishlar && (
-        <div className="mx-3 mt-3 rounded-xl bg-white border p-3 text-[13px] space-y-1">
-          <div className="font-bold text-[14px]">Biz nimalarni o'zgartirdik:</div>
-          <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-amber-400" /> Sariq — soni yoki narxi o'zgardi (eskisi chizilgan)</div>
-          <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-green-500 shrink-0" /> Yashil — biz qo'shimcha taklif qilyapmiz (kerak bo'lmasa olib tashlashingiz mumkin)</div>
-          <div className="flex items-center gap-2"><span className="w-4 h-4 rounded bg-red-500" /> Qizil — bu mahsulot olib tashlandi</div>
         </div>
       )}
 
@@ -268,7 +258,7 @@ export const ArizaKorinish = ({ id, onOrqaga, onYangilandi }: { id: number; onOr
       )}
 
       {["yangi", "korilmoqda", "mijozda", "qaytarildi", "tasdiqlandi"].includes(a.holat) && (
-        <button onClick={async () => { if (await sora("Arizani haqiqatan bekor qilasizmi?", "Ha, bekor qilish")) amal("bekor"); }} disabled={!!band}
+        <button onClick={async () => { if (await sora("Arizani haqiqatan bekor qilasizmi?", "Bekor qilish")) amal("bekor"); }} disabled={!!band}
           className="mx-auto mt-6 flex items-center gap-1 text-red-600 font-semibold text-[15px] h-11 px-4">
           <XCircle className="w-5 h-5" /> Arizani bekor qilish
         </button>

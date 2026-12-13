@@ -135,16 +135,16 @@ export const Katalog = ({ katalog, onYuborildi }: { katalog: KatalogT; onYuboril
   const yop = () => { setOchiq(false); setTasdiq(false); };
 
   return (
-    <div className={yaqin ? "pb-60" : "pb-52"}>
+    <div className={yaqin ? "pb-44" : "pb-36"}>
       <ChegirmaBanner pogonalar={katalog.chegirmalar} summa={summa} />
 
       {/* Qidiruv — yopishqoq */}
-      <div className="sticky top-14 z-20 bg-gray-50/95 backdrop-blur px-3 pt-3 pb-2">
+      <div className="sticky top-12 z-20 bg-gray-50/95 backdrop-blur px-3 pt-2 pb-2">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input value={qidiruv} onChange={(e) => setQidiruv(e.target.value)} placeholder="Mahsulot qidirish..."
             type="search" enterKeyHint="search"
-            className="w-full h-12 pl-10 pr-10 rounded-xl border-2 border-gray-200 focus:border-primary outline-none text-base bg-white shadow-sm transition-colors [&::-webkit-search-cancel-button]:hidden" />
+            className="w-full h-11 pl-10 pr-10 rounded-xl border-2 border-gray-200 focus:border-primary outline-none text-base bg-white shadow-sm transition-colors [&::-webkit-search-cancel-button]:hidden" />
           {qidiruv && (
             <button onClick={() => setQidiruv("")} aria-label="Tozalash"
               className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
@@ -170,9 +170,9 @@ export const Katalog = ({ katalog, onYuborildi }: { katalog: KatalogT; onYuboril
       <div onClick={yop}
         className={`fixed inset-0 bg-black/40 z-30 transition-opacity duration-300 ${ochiq ? "opacity-100" : "opacity-0 pointer-events-none"}`} />
       <div className="fixed bottom-0 inset-x-0 z-40 bg-white rounded-t-2xl shadow-[0_-4px_24px_rgba(0,0,0,.15)] border-t">
-        <button onClick={() => (ochiq ? yop() : setOchiq(true))} className="w-full flex flex-col items-center pt-2 pb-1" aria-label="Ro'yxatni ochish">
-          <span className="w-12 h-1.5 rounded-full bg-gray-300" />
-          <span className="text-[12px] text-gray-500 flex items-center gap-1 mt-1">
+        <button onClick={() => (ochiq ? yop() : setOchiq(true))} className="w-full flex flex-col items-center pt-1.5" aria-label="Ro'yxatni ochish">
+          <span className="w-10 h-1 rounded-full bg-gray-300" />
+          <span className="text-[12px] text-gray-500 flex items-center gap-1 mt-0.5">
             <ChevronUp className={`w-4 h-4 transition-transform duration-300 ${ochiq ? "rotate-180" : ""}`} />
             {ochiq ? "Yopish" : `Tanlanganlarni ko'rish (${tanlanganlar.length})`}
           </span>
@@ -191,7 +191,7 @@ export const Katalog = ({ katalog, onYuborildi }: { katalog: KatalogT; onYuboril
                       {t.soni} {t.birlik}{t.birlik === "pachka" && m.pachka_soni > 1 ? ` (${t.soni * m.pachka_soni} dona)` : ""} = <b>{som(qatorSumma(m, t))}</b>
                     </div>
                   </div>
-                  <button onClick={async () => { if (await sora(`«${m.nomi}» ni haqiqatan o'chirmoqchimisiz?`)) ozgartir(m, { soni: 0 }); }} aria-label="O'chirish"
+                  <button onClick={async () => { if (await sora(`«${m.nomi}» ni haqiqatan o'chirmoqchimisiz?`, "O'chirish")) ozgartir(m, { soni: 0 }); }} aria-label="O'chirish"
                     className="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center active:scale-95">
                     <Trash2 className="w-5 h-5" />
                   </button>
@@ -206,37 +206,44 @@ export const Katalog = ({ katalog, onYuborildi }: { katalog: KatalogT; onYuboril
           </div>
         </div>
 
-        <div className="px-4 pt-2" style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}>
+        <div className="px-4 pt-1" style={{ paddingBottom: "max(10px, env(safe-area-inset-bottom))" }}>
           {yaqin && keyingi && (
-            <div className="mb-2 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 text-black px-3 py-1.5 animate-in slide-in-from-bottom-2 fade-in duration-300"
-              title={`${mln(keyingi.min_summa)} so'mga yetkazing`}>
-              <div className="text-[14px] font-extrabold leading-tight">
-                🔥 Yana {som(qoldi)} — <span className="text-primary">{keyingi.foiz}% chegirma</span>!
+            <div className="mb-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-orange-400 text-black px-3 py-1 animate-in slide-in-from-bottom-2 fade-in duration-300">
+              <div className="text-[13px] font-extrabold leading-tight">
+                Yana {som(qoldi)} — <span className="text-primary">{keyingi.foiz}% chegirma</span>!
               </div>
-              <div className="h-1.5 mt-1 rounded-full bg-black/15 overflow-hidden">
+              <div className="h-1 mt-1 rounded-full bg-black/15 overflow-hidden">
                 <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out" style={{ width: `${progress}%` }} />
               </div>
             </div>
           )}
-          <div className="flex justify-between text-[15px]"><span className="text-gray-600">Jami:</span><span className="font-semibold tabular-nums">{som(summa)}</span></div>
           {foiz > 0 && (
-            <div className="flex justify-between text-[15px] text-green-700"><span>Chegirma {foiz}%:</span><span className="font-semibold tabular-nums">− {som(chegirma)}</span></div>
+            <div className="flex justify-between text-[14px] text-green-700">
+              <span>Chegirma {foiz}%:</span>
+              <span className="font-semibold tabular-nums whitespace-nowrap"><span className="text-gray-600 font-normal">{som(summa).replace(" so'm", "")}</span> − {som(chegirma)}</span>
+            </div>
           )}
-          <div className="flex justify-between text-lg font-extrabold mt-0.5"><span>To'lanadi:</span><span className="tabular-nums">{som(summa - chegirma)}</span></div>
           {xato && <p className="text-red-600 text-sm mt-1">{xato}</p>}
           {!tasdiq ? (
-            <button disabled={!tanlanganlar.length} onClick={() => { setTasdiq(true); setOchiq(true); }}
-              className="mt-2 w-full h-14 rounded-xl bg-primary text-white text-lg font-bold flex items-center justify-center gap-2 disabled:bg-gray-300 active:scale-[.98] transition-transform">
-              <Send className="w-5 h-5" /> Ariza yuborish
-            </button>
+            <div className="flex items-center gap-3 mt-1">
+              <div className="flex-1 min-w-0 leading-tight">
+                <div className="text-[12px] text-gray-500">To'lanadi</div>
+                <div className="text-[19px] font-extrabold tabular-nums whitespace-nowrap">{som(summa - chegirma)}</div>
+              </div>
+              <button disabled={!tanlanganlar.length} onClick={() => { setTasdiq(true); setOchiq(true); }}
+                className="shrink-0 h-12 px-4 rounded-xl bg-primary text-white text-[16px] font-bold flex items-center gap-2 disabled:bg-gray-300 active:scale-[.98] transition-transform">
+                <Send className="w-5 h-5" /> Yuborish
+              </button>
+            </div>
           ) : (
-            <div className="mt-2 animate-in fade-in duration-200">
-              <p className="text-center text-[15px] font-semibold mb-2">Arizani yuborasizmi? ({tanlanganlar.length} xil mahsulot)</p>
+            <div className="mt-1 animate-in fade-in duration-200">
+              <div className="flex justify-between text-lg font-extrabold"><span>To'lanadi:</span><span className="tabular-nums">{som(summa - chegirma)}</span></div>
+              <p className="text-center text-[15px] font-semibold my-2">Arizani yuborasizmi? ({tanlanganlar.length} xil mahsulot)</p>
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => setTasdiq(false)} className="h-14 rounded-xl border-2 border-gray-300 text-lg font-bold active:scale-[.98]">Yo'q</button>
+                <button onClick={() => setTasdiq(false)} className="h-12 rounded-xl border-2 border-gray-300 text-lg font-bold active:scale-[.98]">Yo'q</button>
                 <button onClick={yubor} disabled={yuborilmoqda}
-                  className="h-14 rounded-xl bg-green-600 text-white text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[.98]">
-                  {yuborilmoqda && <Loader2 className="w-5 h-5 animate-spin" />} Ha, yuborish
+                  className="h-12 rounded-xl bg-green-600 text-white text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[.98]">
+                  {yuborilmoqda && <Loader2 className="w-5 h-5 animate-spin" />} Yuborish
                 </button>
               </div>
             </div>
