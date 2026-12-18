@@ -1,7 +1,23 @@
 import { useState } from "react";
 import { KeyRound, Loader2 } from "lucide-react";
 import kudoLogo from "@/assets/kudo.png";
-import { api, tg, tokenSaqla } from "./api";
+import { api, havolaOch, tg, tokenSaqla } from "./api";
+
+/** Xabardagi https:// havolani bosiladigan qiladi */
+const Matn = ({ matn }: { matn: string }) => {
+  const m = matn.match(/https?:\/\/\S+/);
+  if (!m) return <>{matn}</>;
+  const [oldin, keyin] = [matn.slice(0, m.index), matn.slice((m.index ?? 0) + m[0].length)];
+  return (
+    <>
+      {oldin}
+      <button type="button" onClick={() => havolaOch(m[0])} className="block mx-auto mt-2 underline text-primary font-bold">
+        {m[0].replace(/^https?:\/\//, "")}
+      </button>
+      {keyin}
+    </>
+  );
+};
 
 /** Birinchi ekran: tokenni kiritish (bir marta). */
 export const Kirish = ({ onKirdi, xabar = "" }: { onKirdi: (ism: string) => void; xabar?: string }) => {
@@ -53,7 +69,7 @@ export const Kirish = ({ onKirdi, xabar = "" }: { onKirdi: (ism: string) => void
           className="w-full h-14 rounded-xl bg-primary text-white font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-60 active:scale-[.98]">
           {yuklanmoqda && <Loader2 className="w-6 h-6 animate-spin" />} Kirish
         </button>
-        {xato && <p className="text-red-600 text-center text-base font-medium">{xato}</p>}
+        {xato && <p className="text-red-600 text-center text-base font-medium"><Matn matn={xato} /></p>}
         <p className="text-center text-gray-500 text-sm pt-4">Kod yo'qmi? KUDO menejeriga murojaat qiling.</p>
       </div>
     </div>

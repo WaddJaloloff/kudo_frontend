@@ -99,6 +99,8 @@ async function sorov<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers: {
       "Content-Type": "application/json",
       ...(tokenOl() ? { "X-Optom-Token": tokenOl() } : {}),
+      // Bir kod — bitta Telegram akkaunt: server har so'rovda tekshiradi
+      ...(tg()?.initData ? { "X-Optom-Tg": tg()!.initData } : {}),
       ...(init.headers || {}),
     },
   });

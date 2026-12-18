@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { toast } from "sonner";
+import { useLang } from "./LangContext";
 
 export interface CartItem {
   /** Qator kaliti: `${id}:${mashina_turi}` — bitta mahsulotning har bir turi alohida qator */
@@ -26,6 +28,14 @@ interface CartContextType {
   qtyForProduct: (id: number) => number;
   /** Telegram botga o'tishdan oldin chaqiriladi — bot tasdiqlagach savat avtomatik bo'shaydi */
   startCheckout: (token: string) => void;
+  /** Savat oynasi ochiqmi (bir nechta tugmadan boshqariladi) */
+  cartOpen: boolean;
+  setCartOpen: (open: boolean) => void;
+  /** Oxirgi qo'shish vaqti — "qo'shildi" animatsiyasi uchun */
+  lastAdded: number;
+  /** Bot orqali buyurtma tasdiqlandi — bosh sahifaga qaytish kerak */
+  orderDone: boolean;
+  ackOrderDone: () => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -81,6 +91,10 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   });
   const [pending, setPending] = useState<PendingCheckout | null>(readPending);
+  const { t } = useLang();
+  const [cartOpen, setCartOpen] = useState(false);
+  const [lastAdded, setLastAdded] = useState(0);
+  const [orderDone, setOrderDone] = useState(false);
 
   useEffect(() => {
     try {
@@ -112,7 +126,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         if (!res.ok) return;
         const { holat } = await res.json();
         if (holat === "qoralama") return;
-        if (holat !== "bekor_qilindi") setItems([]); // tasdiqlandi — savat bo'shatiladi
+        if (holat !== "bekor_qilindi") {
+          // tasdiqlandi — savat bo'shatiladi va bosh sahifaga qaytiladi
+          setItems([]);
+          setCartOpen(false);
+          setOrderDone(true);
+        }
         writePending(null);
         setPending(null);
       } catch {
@@ -137,6 +156,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const allPriced = items.every((i) => i.narx != null && i.narx > 0);
 
   const addToCart = (item: Omit<CartItem, "soni">) => {
+    setLastAdded(Date.now());
+    toast.success(t.added, {
+      id: "cart-added",
+      description: item.mashina_turi ? `${item.nomi} · ${item.mashina_turi}` : item.nomi,
+      duration: 2200,
+      action: { label: t.viewCart, onClick: () => setCartOpen(true) },
+    });
     setItems((prev) => {
       const existing = prev.find((i) => i.key === item.key);
       if (existing) {
@@ -149,6 +175,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
   const removeFromCart = (key: string) => setItems((prev) => prev.filter((i) => i.key !== key));
 
   const updateQty = (key: string, delta: number) => {
+    if (delta > 0) setLastAdded(Date.now());
     setItems((prev) =>
       prev
         .map((i) => (i.key === key ? { ...i, soni: Math.min(1000, i.soni + delta) } : i))
@@ -182,6 +209,11 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
         clearCart,
         qtyForProduct,
         startCheckout,
+        cartOpen,
+        setCartOpen,
+        lastAdded,
+        orderDone,
+        ackOrderDone: () => setOrderDone(false),
       }}
     >
       {children}

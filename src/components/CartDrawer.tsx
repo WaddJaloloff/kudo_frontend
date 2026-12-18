@@ -26,12 +26,12 @@ interface CartDrawerProps {
 }
 
 export const CartDrawer = ({ variant }: CartDrawerProps) => {
-  const { items, totalCount, totalSum, allPriced, updateQty, removeFromCart, clearCart, startCheckout } = useCart();
+  const { items, totalCount, totalSum, allPriced, updateQty, removeFromCart, clearCart, startCheckout,
+    cartOpen: open, setCartOpen: setOpen } = useCart();
   const { t } = useLang();
   const [checkingOut, setCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [bounce, setBounce] = useState(false);
-  const [open, setOpen] = useState(false);
   const prevCount = useRef(totalCount);
   // Did we push /cart to history?
   const pushedCart = useRef(false);
@@ -50,40 +50,43 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
     prevCount.current = totalCount;
   }, [totalCount]);
 
-  // Browser "Back" button closes the drawer
+  // Brauzerning "Orqaga" tugmasi savatni yopadi
   const handlePopState = useCallback(() => {
     if (pushedCart.current) {
       pushedCart.current = false;
       setOpen(false);
     }
-  }, []);
+  }, [setOpen]);
 
   useEffect(() => {
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, [handlePopState]);
 
-  const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
-
-    if (isOpen) {
-      // Savat ochilganda URL ni /cart ga o'zgartirish
-      window.history.pushState({ cart: true }, "", "/cart");
-      pushedCart.current = true;
-
-      // Yandex Metrica savat ko'rinishini qayd etish
+  // Savat ochilganda URL /cart bo'ladi (sahifa yangilansa ham savat ochiladi), yopilganda qaytadi
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open === wasOpen.current) return;
+    wasOpen.current = open;
+    if (open) {
+      if (window.location.pathname !== "/cart") {
+        window.history.pushState({ cart: true }, "", "/cart");
+        pushedCart.current = true;
+      }
       if (typeof window.ym === "function") {
         window.ym(113708440, "hit", window.location.href);
       }
     } else {
-      // Savat yopilganda URL ni qaytarish
-      if (pushedCart.current && !skipBack.current && window.location.pathname === "/cart") {
-        window.history.back();
+      if (window.location.pathname === "/cart" && !skipBack.current) {
+        if (pushedCart.current) window.history.back();
+        else window.history.replaceState(null, "", "/products");
       }
       pushedCart.current = false;
       skipBack.current = false;
     }
-  };
+  }, [open]);
+
+  const handleOpenChange = (isOpen: boolean) => setOpen(isOpen);
 
   const missingCar = items.some((i) => i.avtomobillar.length > 0 && !i.mashina_turi);
 
@@ -112,6 +115,9 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
         window.ym(113708440, "reachGoal", "telegram_checkout");
       }
       startCheckout(data.token);
+      // Botdan qaytganda /cart emas, bosh sahifa ochilsin
+      skipBack.current = true;
+      window.history.replaceState(null, "", "/");
       window.location.href = data.bot_url;
     } catch {
       setCheckoutError(t.checkoutError);
@@ -211,7 +217,7 @@ export const CartDrawer = ({ variant }: CartDrawerProps) => {
             </div>
           ) : (
             <>
-              <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+              <div className="flex-1 overflow-y-auto px-4 pt-0 pb-3 space-y-2.5">
                 {items.map((item) => {
                   const priced = item.narx != null && item.narx > 0;
                   return (

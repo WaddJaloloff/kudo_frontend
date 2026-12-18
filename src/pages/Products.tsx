@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Minus, ShoppingCart, Search, Phone } from "lucide-react";
 import ScrollReveal from "@/components/ScrollReveal";
 import ProductModal from "@/components/ProductModal";
@@ -11,14 +11,31 @@ import { useLang, LangSwitcher } from "@/context/LangContext";
 import Footer from "@/components/Footer";
 import { useSEO } from "@/hooks/useSEO";
 
-const Products = () => {
+const Products = ({ openCart = false }: { openCart?: boolean }) => {
   const { t } = useLang();
+  const navigate = useNavigate();
+  const { pid: pidParam } = useParams();
   useSEO({
     title: "KUDO Katalog — Avtomobil zapchastlari | Автозапчасти онлайн каталог",
     description: "KUDO katalogi: Hyundai, Kia, Toyota, Chevrolet, Nexia va boshqa avtomobillar uchun original ehtiyot qismlari. Toshkent, O'zbekiston. ☎ +998 99 736-44-44",
     canonical: "https://kudo.uz/products",
   });
-  const { items, addToCart, updateQty, qtyForProduct } = useCart();
+  const { items, addToCart, updateQty, qtyForProduct, totalCount, totalSum, allPriced, setCartOpen, lastAdded } = useCart();
+  const [barPop, setBarPop] = useState(false);
+
+  // /cart manzili ochilganda savat oynasi ochiladi
+  useEffect(() => {
+    if (openCart) setCartOpen(true);
+  }, [openCart, setCartOpen]);
+
+  // Savatga qo'shilganda pastki tugma "sakraydi"
+  useEffect(() => {
+    if (!lastAdded) return;
+    setBarPop(false);
+    const r = requestAnimationFrame(() => setBarPop(true));
+    const tid = setTimeout(() => setBarPop(false), 600);
+    return () => { cancelAnimationFrame(r); clearTimeout(tid); };
+  }, [lastAdded]);
   const [products, setProducts] = useState<ApiProduct[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<ApiProduct | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,24 +76,37 @@ const Products = () => {
       .catch(() => setLoading(false));
   }, []);
 
+  // To'liq manzil: /products/12 (eski /products?pid=12 ham ishlaydi), bosh sahifadan: /products?nomi=...
   useEffect(() => {
     if (loading || products.length === 0) return;
-    const pid = searchParams.get("pid");
-    if (pid) {
-      const found = products.find((p) => String(p.id) === pid);
-      if (found) setSelectedProduct(found);
+    const pid = pidParam || searchParams.get("pid");
+    const nomi = searchParams.get("nomi")?.trim().toLowerCase();
+    let found: ApiProduct | undefined;
+    if (pid) found = products.find((p) => String(p.id) === pid);
+    else if (nomi) {
+      found = products.find((p) => p.nomi.trim().toLowerCase() === nomi)
+        || products.find((p) => p.nomi.toLowerCase().includes(nomi));
+      if (!found) setSearch(searchParams.get("nomi") || "");
     }
-  }, [loading, products, searchParams]);
+    if (found) {
+      setSelectedProduct(found);
+      if (!pidParam) navigate(`/products/${found.id}`, { replace: true });
+    } else if (pidParam) {
+      navigate("/products", { replace: true });
+    } else if (nomi) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [loading, products, pidParam, searchParams, navigate, setSearchParams]);
 
   const handleOpenProduct = (product: ApiProduct) => {
     setSelectedProduct(product);
-    setSearchParams({ pid: String(product.id) }, { replace: true });
+    navigate(`/products/${product.id}`, { replace: true });
   };
 
   const handleCloseModal = (open: boolean) => {
     if (!open) {
       setSelectedProduct(null);
-      setSearchParams({}, { replace: true });
+      navigate("/products", { replace: true });
     }
   };
 
@@ -120,6 +150,7 @@ const Products = () => {
             KUDO <span className="text-primary-foreground/80">{t.catalog}</span>
           </h1>
           <div className="flex items-center gap-2 shrink-0">
+            <LangSwitcher />
             <a
               href="tel:+998997364444"
               aria-label={t.call}
@@ -127,13 +158,12 @@ const Products = () => {
             >
               <Phone className="h-5 w-5 text-white" />
             </a>
-            <LangSwitcher />
             <CartDrawer variant="catalog" />
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-10 flex-1">
+      <main className={`container mx-auto px-4 pt-10 flex-1 ${totalCount > 0 ? "pb-28 sm:pb-10" : "pb-10"}`}>
         <ScrollReveal>
           <div className="text-center mb-8">
             <p className="text-sm font-semibold uppercase tracking-widest text-primary mb-2">
@@ -343,6 +373,33 @@ const Products = () => {
           })}
         </div>
       </main>
+
+      {/* Mobil: pastda savat tugmasi — savatdagi soni va jami summasi bilan */}
+      {totalCount > 0 && !selectedProduct && (
+        <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 px-4 pt-6 pb-4 bg-gradient-to-t from-background via-background/90 to-transparent pointer-events-none">
+          <button
+            onClick={() => setCartOpen(true)}
+            className={`pointer-events-auto w-full flex items-center gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground shadow-lg shadow-primary/40 active:scale-[0.98] transition-transform ${barPop ? "cart-bar-pop" : ""}`}
+          >
+            <span className="relative">
+              <ShoppingCart className="h-5 w-5" />
+              <span className="absolute -top-2 -right-2.5 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-primary text-[10px] font-extrabold flex items-center justify-center">
+                {totalCount > 99 ? "99+" : totalCount}
+              </span>
+            </span>
+            <span className="flex-1 text-left text-base font-bold">{t.cart}</span>
+            {totalSum > 0 && (
+              <span className="text-base font-extrabold tabular-nums">
+                {formatSom(totalSum)}{!allPriced && " +"}
+              </span>
+            )}
+          </button>
+          <style>{`
+            @keyframes cartBarPop { 0%{transform:scale(1)} 35%{transform:scale(1.06)} 70%{transform:scale(.98)} 100%{transform:scale(1)} }
+            .cart-bar-pop { animation: cartBarPop .5s ease-out both; }
+          `}</style>
+        </div>
+      )}
 
       <ProductModal
         product={selectedProduct}

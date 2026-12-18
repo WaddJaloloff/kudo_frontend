@@ -106,7 +106,7 @@ const ProductDetails = ({ product, selectedCar, setSelectedCar }: DetailsProps) 
 
   const display = displayFor(product, selectedCar);
 
-  const productUrl = `${window.location.origin}/products?pid=${product.id}`;
+  const productUrl = `${window.location.origin}/products/${product.id}`;
 
   const handleCopy = async () => {
     try {

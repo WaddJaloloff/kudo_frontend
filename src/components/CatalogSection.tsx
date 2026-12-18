@@ -26,7 +26,9 @@ const CatalogSection = () => {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {products.map((p, i) => (
             <ScrollReveal key={p.id} delay={i * 80}>
-              <div className="group relative rounded-2xl border border-white/10 bg-white/5 overflow-hidden backdrop-blur transition-all duration-300 hover:bg-white/10 hover:border-primary/40 hover:-translate-y-1">
+              <Link
+                to={`/products?nomi=${encodeURIComponent(p.name)}`}
+                className="block group relative rounded-2xl border border-white/10 bg-white/5 overflow-hidden backdrop-blur transition-all duration-300 hover:bg-white/10 hover:border-primary/40 hover:-translate-y-1">
                 <div className="aspect-square overflow-hidden">
                   <img
                     src={p.images[0]}
@@ -44,7 +46,7 @@ const CatalogSection = () => {
                   </h3>
                   <p className="text-sm text-surface-dark-muted leading-relaxed">{p.description}</p>
                 </div>
-              </div>
+              </Link>
             </ScrollReveal>
           ))}
         </div>
