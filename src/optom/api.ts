@@ -9,7 +9,19 @@ export interface Mahsulot {
   narx_dona: number;
   pachka_soni: number;
   pachka_narx: number;
+  /** Billz'da qoldiq bor (yoki bog'lanmagan) */
+  omborda?: boolean;
+  /** Omborda yo'q bo'lsa: kutilayotgan kelish sanasi (YYYY-MM-DD) */
+  keladi_sana?: string | null;
 }
+
+const OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+
+/** "2026-12-25" -> "25-dekabr" */
+export const sanaMatn = (iso: string) => {
+  const [, oy, kun] = iso.split("-").map(Number);
+  return `${kun}-${OYLAR[oy - 1] || ""}`;
+};
 
 export interface Chegirma {
   min_summa: number;

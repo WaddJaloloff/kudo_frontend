@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { ChevronUp, Loader2, Search, Send, Trash2, X } from "lucide-react";
-import { Ariza, Birlik, Katalog as KatalogT, Mahsulot, api, chegirmaFoizi, som, tg, tokenOl } from "./api";
+import { Ariza, Birlik, Katalog as KatalogT, Mahsulot, api, chegirmaFoizi, sanaMatn, som, tg, tokenOl } from "./api";
 import { ChegirmaBanner, Lightbox, Rasm, keyingiPogona, mln, useSorov } from "./ui";
 
 type Tanlov = { birlik: Birlik; soni: number };
@@ -31,6 +31,11 @@ const Qator = memo(function Qator({ m, t, onOzgar, onRasm }: {
         {m.pachka_soni > 1 && (
           <div className="inline-block mt-1 px-1.5 py-0.5 rounded bg-gray-900 text-white text-[11px] font-bold whitespace-nowrap">
             1 pachka = {m.pachka_soni} dona
+          </div>
+        )}
+        {m.omborda === false && (
+          <div className="inline-block mt-1 ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">
+            {m.keladi_sana ? <>Omborda yo'q, {sanaMatn(m.keladi_sana)}da keladi</> : <>Omborda yo'q</>}
           </div>
         )}
         <div className="text-[12px] text-gray-600 mt-0.5">
