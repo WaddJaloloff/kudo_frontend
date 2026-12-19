@@ -146,15 +146,15 @@ const Products = ({ openCart = false }: { openCart?: boolean }) => {
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">{t.home}</span>
           </Link>
-          <h1 className="text-base font-bold text-primary-foreground flex-1 min-w-0">
+          <h1 className="text-base font-bold text-primary-foreground flex-1 min-w-0 whitespace-nowrap truncate">
             KUDO <span className="text-primary-foreground/80">{t.catalog}</span>
           </h1>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <LangSwitcher />
             <a
               href="tel:+998997364444"
               aria-label={t.call}
-              className="p-2.5 rounded-full bg-white/15 hover:bg-white/30 transition-colors"
+              className="p-2 rounded-full bg-white/15 hover:bg-white/30 transition-colors"
             >
               <Phone className="h-5 w-5 text-white" />
             </a>
